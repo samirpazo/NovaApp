@@ -1,3 +1,5 @@
+import { pushChangesFrom } from '@/sync/push-changes';
+import { assertLicenseSyncAllowed, renewLicense } from '@/licensing/service';
 import { localStorageKey, type DirtyRaw } from '@nozbe/watermelondb';
 import {
   synchronize,
@@ -12,9 +14,7 @@ import { useAuthStore } from '@/auth/store';
 import { createResponseApiSchema } from '@/contracts/api';
 import {
   SYNC_RESOURCES,
-  SYNC_ACCESS,
   SyncPullResponseSchema,
-  SyncPushChangeSchema,
   SyncConflictSchema,
   SyncPushResponseSchema,
   type AnySyncPullChange,
@@ -116,60 +116,9 @@ function applyLatestChange(
   table.updated.push(toRemoteRaw(change.Data));
 }
 
-function rawData(raw: DirtyRaw): Record<string, unknown> {
-  const { id: _id, _status, _changed, ...data } = raw;
-  return data;
-}
-
-function pushChangesFrom({ changes }: SyncPushArgs): SyncPushChange[] {
-  const result: SyncPushChange[] = [];
-  for (const resource of Object.values(SYNC_RESOURCES)) {
-    const table = (
-      changes as Partial<Record<SyncResource, SyncTableChangeSet>>
-    )[resource];
-    if (!table) continue;
-    if (SYNC_ACCESS[resource] === 'ReadOnly') {
-      // El servidor gobierna estos catálogos: la app no los edita y sus restos
-      // locales se descartan en lugar de bloquear el Push.
-      continue;
-    }
-    for (const raw of table.created) {
-      result.push(
-        SyncPushChangeSchema.parse({
-          Resource: resource,
-          SyncId: String(raw.SyncId),
-          Operation: 'C',
-          SyncVersion: String(raw.SyncVersion || ''),
-          Data: rawData(raw),
-        }),
-      );
-    }
-    for (const raw of table.updated) {
-      result.push(
-        SyncPushChangeSchema.parse({
-          Resource: resource,
-          SyncId: String(raw.SyncId),
-          Operation: 'U',
-          SyncVersion: String(raw.SyncVersion || ''),
-          Data: rawData(raw),
-        }),
-      );
-    }
-    for (const SyncId of table.deleted) {
-      result.push(
-        SyncPushChangeSchema.parse({
-          Resource: resource,
-          SyncId,
-          Operation: 'D',
-          Data: null,
-        }),
-      );
-    }
-  }
-  return result;
-}
-
-async function removeReconciledDuplicates(database: ReturnType<typeof getActiveDatabase>): Promise<void> {
+async function removeReconciledDuplicates(
+  database: ReturnType<typeof getActiveDatabase>,
+): Promise<void> {
   await database.write(async () => {
     const duplicates = [];
     for (const resource of Object.values(SYNC_RESOURCES)) {
@@ -211,12 +160,20 @@ export function pullNova(options: PullNovaOptions = {}): Promise<PullResult> {
   const database = getActiveDatabase();
   const identityKey = getActiveIdentityKey();
   const expectedUserId = useAuthStore.getState().Session?.User.UsrID;
-  if (!identityKey) throw new Error('No hay una cuenta activa para sincronizar.');
-  if (!expectedUserId) throw new Error('Debe iniciar sesión antes de sincronizar.');
+  if (!identityKey)
+    throw new Error('No hay una cuenta activa para sincronizar.');
+  if (!expectedUserId)
+    throw new Error('Debe iniciar sesión antes de sincronizar.');
   const activePull = activePulls.get(identityKey);
   if (activePull) return activePull;
-  const nextPull = executePull(options, database, identityKey, expectedUserId).finally(() => {
-    if (activePulls.get(identityKey) === nextPull) activePulls.delete(identityKey);
+  const nextPull = executePull(
+    options,
+    database,
+    identityKey,
+    expectedUserId,
+  ).finally(() => {
+    if (activePulls.get(identityKey) === nextPull)
+      activePulls.delete(identityKey);
   });
   activePulls.set(identityKey, nextPull);
   return nextPull;
@@ -244,6 +201,8 @@ async function executePull(
         'La conexión guardada no coincide con el servidor configurado en esta app.',
       );
     await useAuthStore.getState().resolveServerCredential();
+    await renewLicense();
+    await assertLicenseSyncAllowed();
     const session = useAuthStore.getState().Session;
     const userId = session?.User.UsrID;
     if (!userId || userId !== expectedUserId || !isActiveIdentity(identityKey))
@@ -308,20 +267,25 @@ async function executePull(
             throw new Error(
               'Nova devolvió demasiadas páginas de sincronización.',
             );
-          const response = await getForUser('/sync/pull', userId, {
-            params: {
-              contractVersion: 2,
-              limit,
-              ...(connection.BranchId === undefined
-                ? {}
-                : { branchId: connection.BranchId }),
-              ...(cursor === undefined ? {} : { cursor }),
+          const response = await getForUser(
+            '/sync/pull',
+            userId,
+            {
+              params: {
+                contractVersion: 2,
+                limit,
+                ...(connection.BranchId === undefined
+                  ? {}
+                  : { branchId: connection.BranchId }),
+                ...(cursor === undefined ? {} : { cursor }),
+              },
+              signal: options.signal,
             },
-            signal: options.signal,
-          }, identityKey);
-          const envelope = createResponseApiSchema(SyncPullResponseSchema).parse(
-            normalizeObjectiveContract(response.data),
+            identityKey,
           );
+          const envelope = createResponseApiSchema(
+            SyncPullResponseSchema,
+          ).parse(normalizeObjectiveContract(response.data));
           if (
             !isActiveIdentity(identityKey) ||
             useAuthStore.getState().Session?.User.UsrID !== userId
@@ -350,6 +314,7 @@ async function executePull(
     };
 
     const pushChanges = async (args: SyncPushArgs) => {
+      await assertLicenseSyncAllowed();
       if (
         !isActiveIdentity(identityKey) ||
         useAuthStore.getState().Session?.User.UsrID !== userId
@@ -373,7 +338,7 @@ async function executePull(
           ? { experimentalRejectedIds: rejectedIds }
           : undefined;
       const result = await pushSequentially(changes, async (batch) => {
-          await prepareTechnicalVisitMedia(batch, userId, database, identityKey);
+        await prepareTechnicalVisitMedia(batch, userId, database, identityKey);
         const serialized = JSON.stringify(batch);
         const idempotencyKey = `nova-sync-${await digestStringAsync(CryptoDigestAlgorithm.SHA256, serialized)}`;
         try {
@@ -492,7 +457,10 @@ async function executePull(
       pullChanges,
       pushChanges,
     });
-    await applyTechnicalVisitAcknowledgements(acknowledgedTechnicalVisits, database);
+    await applyTechnicalVisitAcknowledgements(
+      acknowledgedTechnicalVisits,
+      database,
+    );
 
     // The server owns numeric IDs and rowversions. A second Pull reconciles those
     // fields after WatermelonDB has marked the accepted local batch as synced.
@@ -516,7 +484,8 @@ async function executePull(
       FinishedAt: new Date().toISOString(),
     };
     await database.localStorage.set(LAST_PULL_KEY, result);
-    if (isActiveIdentity(identityKey)) useSyncState.getState().completePull(result);
+    if (isActiveIdentity(identityKey))
+      useSyncState.getState().completePull(result);
     reportSyncTelemetry({
       event: 'sync_completed',
       durationMs: result.DurationMs,
@@ -527,7 +496,8 @@ async function executePull(
     return result;
   } catch (error) {
     const message = getApiErrorMessage(error);
-    if (isActiveIdentity(identityKey)) useSyncState.getState().failPull(message);
+    if (isActiveIdentity(identityKey))
+      useSyncState.getState().failPull(message);
     reportSyncTelemetry({
       event: 'sync_failed',
       durationMs: Date.now() - startedAt,

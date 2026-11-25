@@ -287,3 +287,7 @@ Una funcionalidad offline-first no está terminada solo porque guarda localmente
 - arranque sin red con la sesión local intacta;
 - renovación silenciosa de la credencial cuando vuelve la conectividad;
 - lint, typecheck y compilación backend limpios.
+
+## Licenciamiento por canal
+
+La licencia app y su permiso offline son independientes de la confianza local y de los tokens. Ver [licenciamiento móvil](LICENSING.md) para activación coordinada, límites y comprobaciones pendientes. Con el gate explícito activo, la falta de permiso bloquea escrituras nuevas y sincronización ordinaria sin borrar datos locales.

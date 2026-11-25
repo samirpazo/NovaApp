@@ -557,3 +557,7 @@ manual. Un error o permiso denegado permite reintentar o volver al listado; no p
 una visita nueva sin ubicación. Abrir una visita guardada conserva sus coordenadas originales.
 La captura espera como máximo 20 segundos tras obtener permiso. El nuevo módulo nativo requiere
 regenerar los proyectos nativos con `npx expo prebuild` y recompilar el development build de Android/iOS; la configuración no habilita ubicación de fondo.
+
+## Licenciamiento por canal
+
+La licencia app y su permiso offline son independientes de la confianza local y de los tokens. Ver [licenciamiento móvil](LICENSING.md) para activación coordinada, límites y comprobaciones pendientes. Con el gate explícito activo, la falta de permiso bloquea escrituras nuevas y sincronización ordinaria sin borrar datos locales.

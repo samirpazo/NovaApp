@@ -1,3 +1,4 @@
+import { NLicenseRecoveryPanel } from '@/components/sync/license-recovery-panel';
 import { NButton } from '@/components/forms/NButton';
 import { NSyncConnectionNotice } from '@/components/sync/sync-connection-notice';
 import { Card } from '@/components/ui/card';
@@ -41,6 +42,7 @@ export default function SyncTab() {
         </Text>
       </View>
       <NSyncConnectionNotice />
+      <NLicenseRecoveryPanel />
       <Card className="gap-3 p-3">
         <View className="flex-row items-center gap-2">
           <RefreshCw
