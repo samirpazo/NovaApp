@@ -30,7 +30,7 @@ No se ofrece reasignación inmediata de una plaza móvil cuyo permiso anterior s
 
 - Pruebas de política preparadas en `__tests__/licensing-policy-test.ts`.
 - Typecheck ejecutado correctamente después de la auditoría. Cinco suites Jest focalizadas de licenciamiento: 22 pruebas correctas. No equivale a la suite completa ni a validación nativa.
-- Compilar nativo con el módulo local, comprobar autolinking y flujo P-256 de extremo a extremo contra .NET; Expo Go no contiene este módulo.
+- El resolver de Expo Modules detectó NovaLicenseCrypto para Android e iOS. Falta compilar nativo y comprobar el flujo P-256 de extremo a extremo contra .NET; Expo Go no contiene este módulo.
 - Validar permisos/reinstalación/cambio de cuenta, almacenamiento por tamaño, reloj atrasado, reinicios y arranque sin red.
 - NovaApp web usa WebCrypto ES256 y conserva una CryptoKey privada no exportable en IndexedDB por cuenta. Solo exporta la clave pública SPKI. Requiere HTTPS, SubtleCrypto e IndexedDB; sin ellos falla cerrado. Probar persistencia real, pestañas concurrentes y limpieza de datos del navegador antes de activar. Limpiar IndexedDB pierde la identidad de dispositivo y exige nuevo enrolamiento; no libera automáticamente la reserva offline anterior.
 - No se promete protección absoluta ante cliente modificado, backups/claves del servidor clonados o reloj manipulado; un móvil offline no recibe revocación inmediata.
