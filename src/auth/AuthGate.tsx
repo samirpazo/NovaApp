@@ -1,8 +1,10 @@
-import { useAuthStore } from '@/auth/store';
 import {
-  activateAccountDatabase,
-  deactivateAccountDatabase,
-} from '@/database';
+  NLicenseNotice,
+  useLicenseLifecycle,
+} from '@/components/sync/license-notice';
+import { LICENSE_ENFORCEMENT } from '@/licensing/service';
+import { useAuthStore } from '@/auth/store';
+import { activateAccountDatabase, deactivateAccountDatabase } from '@/database';
 import { Text } from '@/components/ui/text';
 import { NButton } from '@/components/forms/NButton';
 import { getSyncConnection } from '@/sync/config';
@@ -32,6 +34,7 @@ export function AuthGate({ children }: React.PropsWithChildren) {
   const [scopeError, setScopeError] = React.useState<string | null>(null);
   const userId = Session?.User.UsrID ?? null;
   const personId = Session?.User.PrsID ?? 0;
+  useLicenseLifecycle(userId);
   const appearanceUserRef = React.useRef<string | null>(null);
 
   React.useEffect(() => {
@@ -64,10 +67,7 @@ export function AuthGate({ children }: React.PropsWithChildren) {
 
     void (async () => {
       const connection = await getSyncConnection();
-      if (
-        cancelled ||
-        useAuthStore.getState().Session?.User.UsrID !== userId
-      )
+      if (cancelled || useAuthStore.getState().Session?.User.UsrID !== userId)
         return;
       if (!connection)
         throw new Error('No se encontró la conexión de Nova para esta cuenta.');
@@ -79,14 +79,10 @@ export function AuthGate({ children }: React.PropsWithChildren) {
           PrsID: personId,
         },
         () =>
-          !cancelled &&
-          useAuthStore.getState().Session?.User.UsrID === userId,
+          !cancelled && useAuthStore.getState().Session?.User.UsrID === userId,
       );
       await hydrateAppearance(userId, active.identityKey);
-      if (
-        cancelled ||
-        useAuthStore.getState().Session?.User.UsrID !== userId
-      )
+      if (cancelled || useAuthStore.getState().Session?.User.UsrID !== userId)
         return;
       const result = await activateSyncScope(
         active.database,
@@ -104,10 +100,7 @@ export function AuthGate({ children }: React.PropsWithChildren) {
       }
       if (useAuthStore.getState().Session?.User.UsrID !== userId) return;
       await getSyncConflicts();
-      if (
-        !cancelled &&
-        useAuthStore.getState().Session?.User.UsrID === userId
-      )
+      if (!cancelled && useAuthStore.getState().Session?.User.UsrID === userId)
         setScopeReadyFor({ userId, personId });
     })().catch((error: unknown) => {
       if (!cancelled)
@@ -137,7 +130,8 @@ export function AuthGate({ children }: React.PropsWithChildren) {
       !userId ||
       scopeReadyFor?.userId !== userId ||
       scopeReadyFor.personId !== personId
-    ) return;
+    )
+      return;
     const identityKey = useAppearanceStore.getState().identityKey;
     if (!identityKey || appearanceUserRef.current === identityKey) return;
     appearanceUserRef.current = identityKey;
@@ -159,7 +153,15 @@ export function AuthGate({ children }: React.PropsWithChildren) {
     return () => {
       cancelled = true;
     };
-  }, [IsAuthenticated, Session?.User.UsrID, Session?.User.PrsID, commitAppearance, personId, scopeReadyFor, userId]);
+  }, [
+    IsAuthenticated,
+    Session?.User.UsrID,
+    Session?.User.PrsID,
+    commitAppearance,
+    personId,
+    scopeReadyFor,
+    userId,
+  ]);
 
   // La foto de la cuenta se descarga una vez y queda cacheada en el
   // almacenamiento local de la cuenta: asi el perfil la muestra sin red.
@@ -184,7 +186,10 @@ export function AuthGate({ children }: React.PropsWithChildren) {
   ) {
     return (
       <View className="flex-1 items-center justify-center gap-4 bg-background p-6">
-        <Text className="text-center" variant="muted">
+        <Text
+          className="text-center"
+          variant="muted"
+        >
           {scopeError ?? 'Preparando los datos locales de la cuenta...'}
         </Text>
         {scopeError ? (
@@ -208,5 +213,11 @@ export function AuthGate({ children }: React.PropsWithChildren) {
     return <View className="flex-1 bg-background" />;
   }
 
-  return children;
+  if (!LICENSE_ENFORCEMENT) return children;
+  return (
+    <View className="flex-1">
+      <NLicenseNotice />
+      {children}
+    </View>
+  );
 }

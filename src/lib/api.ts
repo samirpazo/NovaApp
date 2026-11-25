@@ -93,6 +93,17 @@ function attachSecurityInterceptors(): void {
     ) {
       config.headers.set('X-CSRF-TOKEN', csrfRequestToken);
     }
+    const licensePath = (config.url ?? '').toLowerCase();
+    if (
+      process.env.EXPO_PUBLIC_LICENSE_ENFORCEMENT === 'true' &&
+      !licensePath.startsWith('/token') &&
+      !licensePath.startsWith('/seclicense')
+    ) {
+      const { currentLicenseDocument } = await import('@/licensing/service');
+      const document = currentLicenseDocument();
+      if (document) config.headers.set('X-Nova-License-Lease', document);
+      else config.headers.delete('X-Nova-License-Lease');
+    }
     return config;
   });
 

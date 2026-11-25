@@ -1,3 +1,4 @@
+import { assertLicenseWriteAllowed } from '@/licensing/service';
 import { localStorageKey, type DirtyRaw } from '@nozbe/watermelondb';
 import { create } from 'zustand';
 
@@ -103,8 +104,10 @@ export async function keepLocalConflict(
 ): Promise<void> {
   const userId = currentUserId();
   if (!userId) throw new Error('No se puede resolver un conflicto sin sesión.');
+  await assertLicenseWriteAllowed();
   const conflicts = await getSyncConflicts(database);
-  await writeConflicts(userId,
+  await writeConflicts(
+    userId,
     conflicts.map((item) =>
       conflictKey(item.Resource, item.SyncId) === conflictKey(resource, syncId)
         ? { ...item, KeepLocal: true }
@@ -161,7 +164,11 @@ export async function resolveSyncConflict(
     throw new Error('La decisión no corresponde al conflicto seleccionado.');
   }
   if (parsedDecision.Decision === 'KeepLocal') {
-    await keepLocalConflict(parsedDecision.Resource, parsedDecision.SyncId, database);
+    await keepLocalConflict(
+      parsedDecision.Resource,
+      parsedDecision.SyncId,
+      database,
+    );
     return;
   }
   await applyServerConflict(conflict, database);

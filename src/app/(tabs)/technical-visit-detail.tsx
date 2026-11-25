@@ -1,3 +1,4 @@
+import { assertLicenseWriteAllowed } from '@/licensing/service';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { DateTime } from 'luxon';
 import * as React from 'react';
@@ -762,7 +763,10 @@ export default function TechnicalVisitDetailScreen() {
             )
             .find(scheduleId);
           if (!source.SecStatus) {
-            Alert.alert('Visita no disponible', 'La programación está inactiva.');
+            Alert.alert(
+              'Visita no disponible',
+              'La programación está inactiva.',
+            );
             return;
           }
           if (isCancelled() || draftDirtyRef.current) return;
@@ -879,7 +883,11 @@ export default function TechnicalVisitDetailScreen() {
       })
       .catch((error: unknown) => {
         if (!cancelled)
-          setLocationError(error instanceof Error ? error.message : 'No se pudo obtener la ubicación.');
+          setLocationError(
+            error instanceof Error
+              ? error.message
+              : 'No se pudo obtener la ubicación.',
+          );
       })
       .finally(() => {
         if (!cancelled) setLocating(false);
@@ -944,6 +952,7 @@ export default function TechnicalVisitDetailScreen() {
             accountIdentityKey,
           ),
         };
+      await assertLicenseWriteAllowed();
       await database.write(async () => {
         const collection = database.get<OagTechnicalVisitModel>(
           SYNC_RESOURCES.OagTechnicalVisit,
@@ -1230,18 +1239,18 @@ export default function TechnicalVisitDetailScreen() {
       UpdateDate: now,
     };
 
-    const currentApplications = snapshot.Applications as TechnicalVisitSnapshotRow[];
+    const currentApplications =
+      snapshot.Applications as TechnicalVisitSnapshotRow[];
     const nextApplications = isEdit
       ? currentApplications.map((app) =>
           Number(app.TapID) === applicationId ? nextApplication : app,
         )
       : [...currentApplications, nextApplication];
 
-    const currentDetails = snapshot.ApplicationDetails as TechnicalVisitSnapshotRow[];
+    const currentDetails =
+      snapshot.ApplicationDetails as TechnicalVisitSnapshotRow[];
     const activeDetailIds = new Set(
-      detailsDraft
-        .filter((d) => (d.TadID ?? 0) !== 0)
-        .map((d) => d.TadID),
+      detailsDraft.filter((d) => (d.TadID ?? 0) !== 0).map((d) => d.TadID),
     );
 
     const otherDetails = currentDetails.map((detail) => {
@@ -1261,23 +1270,28 @@ export default function TechnicalVisitDetailScreen() {
     const nextDetails = [...otherDetails];
     for (const draft of detailsDraft) {
       const isDetailEdit = Boolean(draft.TadID && draft.TadID !== 0);
-      const detailId = isDetailEdit ? draft.TadID : createTechnicalVisitTemporaryId();
+      const detailId = isDetailEdit
+        ? draft.TadID
+        : createTechnicalVisitTemporaryId();
 
       const existingIndex = nextDetails.findIndex(
         (d) => Number(d.TadID) === detailId,
       );
 
-      const detailBase = existingIndex >= 0 ? nextDetails[existingIndex] : {
-        SyncId: randomUUID(),
-        SyncVersion: '',
-        SecStatus: true,
-        CreateUserId: userId,
-        UpdateUserId: userId,
-        DeleteUserId: null,
-        CreateDate: now,
-        UpdateDate: now,
-        DeleteDate: null,
-      };
+      const detailBase =
+        existingIndex >= 0
+          ? nextDetails[existingIndex]
+          : {
+              SyncId: randomUUID(),
+              SyncVersion: '',
+              SecStatus: true,
+              CreateUserId: userId,
+              UpdateUserId: userId,
+              DeleteUserId: null,
+              CreateDate: now,
+              UpdateDate: now,
+              DeleteDate: null,
+            };
 
       const detailRow: TechnicalVisitSnapshotRow = {
         ...detailBase,

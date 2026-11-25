@@ -1,3 +1,5 @@
+import { LICENSE_ENFORCEMENT, useLicenseStore } from '@/licensing/service';
+import { filterLicensedMobileOptions } from '@/licensing/menu';
 import { NButton } from '@/components/forms/NButton';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
@@ -141,6 +143,7 @@ function OptionTreeRow({
 }
 
 export default function ModulesTab() {
+  const allowedOptions = useLicenseStore((state) => state.AllowedOptions);
   const userId = useAuthStore((state) => state.Session?.User.UsrID);
   const [options, setOptions] = React.useState<SecOption[]>([]);
   const [search, setSearch] = React.useState('');
@@ -190,24 +193,31 @@ export default function ModulesTab() {
     }, [load]),
   );
 
+  const licensedOptions = React.useMemo(
+    () =>
+      LICENSE_ENFORCEMENT
+        ? filterLicensedMobileOptions(options, allowedOptions)
+        : options,
+    [options, allowedOptions],
+  );
   const searchIndex = React.useMemo(
     () =>
-      new Fuse(flattenTree(options), {
+      new Fuse(flattenTree(licensedOptions), {
         keys: ['OptName', 'OptCode'],
         threshold: 0.2,
         minMatchCharLength: 3,
         ignoreLocation: true,
       }),
-    [options],
+    [licensedOptions],
   );
   const visibleOptions = React.useMemo(() => {
     const term = search.trim();
-    if (!term) return options;
+    if (!term) return licensedOptions;
     const matchedIds = new Set(
       searchIndex.search(term).map(({ item }) => item.OptID),
     );
-    return filterTree(options, matchedIds);
-  }, [options, search, searchIndex]);
+    return filterTree(licensedOptions, matchedIds);
+  }, [licensedOptions, search, searchIndex]);
   const toggle = React.useCallback((id: number) => {
     setOpenIds((current) => {
       const next = new Set(current);

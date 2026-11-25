@@ -1,3 +1,4 @@
+import { assertLicenseWriteAllowed } from '@/licensing/service';
 import { Q } from '@nozbe/watermelondb';
 import { randomUUID } from 'expo-crypto';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -299,6 +300,7 @@ export default function TechnicalVisitsScreen() {
     const existing = scheduleDraft.id
       ? (schedules.find((item) => item.id === scheduleDraft.id) ?? null)
       : null;
+    await assertLicenseWriteAllowed();
     await database.write(async () => {
       if (existing) {
         await existing.update((record) => {
@@ -363,6 +365,7 @@ export default function TechnicalVisitsScreen() {
       throw new Error(
         'No se puede eliminar una programación que ya tiene una visita.',
       );
+    await assertLicenseWriteAllowed();
     await database.write(async () => {
       if (schedule.syncStatus === 'created')
         await schedule.destroyPermanently();
