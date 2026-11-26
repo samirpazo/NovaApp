@@ -4,6 +4,7 @@ import {
   ChevronRight,
   CloudDownload,
   CloudUpload,
+  Download,
   RefreshCw,
 } from 'lucide-react-native';
 import * as React from 'react';
@@ -12,11 +13,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuthStore } from '@/auth';
 import { NButton } from '@/components/forms/NButton';
+import { NLicenseRecoveryPanel } from '@/components/sync/license-recovery-panel';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { formatters } from '@/lib/formatter';
 import { SYNC_RESOURCES } from '@/contracts/sync';
 import { getActiveDatabase } from '@/database';
+import { exportLocalBackup } from '@/sync/backup';
 import {
   getLastPull,
   getSyncConflicts,
@@ -107,6 +110,14 @@ export default function SyncScreen() {
       setCounts(await readLocalCounts());
     } catch {
       // The store exposes the normalized error below.
+    }
+  };
+
+  const exportBackup = async () => {
+    try {
+      await exportLocalBackup();
+    } catch {
+      // El respaldo es best effort: un fallo no debe interrumpir el trabajo.
     }
   };
 
@@ -300,6 +311,22 @@ export default function SyncScreen() {
             </View>
           ))}
         </Card>
+
+        {Platform.OS === 'web' ? (
+          <NButton
+            className="h-9"
+            variant="outline"
+            onPress={() => void exportBackup()}
+          >
+            <Download
+              size={15}
+              className="text-foreground"
+            />
+            <Text>Exportar respaldo de datos locales</Text>
+          </NButton>
+        ) : null}
+
+        <NLicenseRecoveryPanel />
 
         {sync.LastPull ? (
           <Text
