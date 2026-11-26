@@ -12,6 +12,10 @@ const mockDatabase = {
   batch: jest.fn(),
 };
 
+jest.mock('expo-file-system', () => ({
+  File: jest.fn(),
+  Paths: { document: '' },
+}));
 jest.mock('@/auth/store', () => ({
   useAuthStore: { getState: () => mockAuth },
 }));
