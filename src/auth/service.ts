@@ -147,11 +147,12 @@ async function persistSession(session: AuthSession): Promise<void> {
 }
 
 /**
- * Guarda la credencial de larga duración del dispositivo. Solo existe en
- * nativo: en web el refresh token viaja en una cookie HttpOnly.
+ * Guarda la credencial de larga duración del dispositivo. En nativo se guarda
+ * en almacenamiento seguro del equipo; en web viaja exclusivamente en la cookie
+ * HttpOnly `nova_app_device_token` administrada por NovaApi (nunca en localStorage).
  */
 async function persistDeviceToken(deviceToken?: string | null): Promise<void> {
-  if (!deviceToken) return;
+  if (Platform.OS === 'web' || !deviceToken) return;
   await saveDeviceToken(deviceToken);
 }
 
@@ -244,8 +245,9 @@ function failureMessage(error: unknown): string {
 async function exchangeDeviceToken(
   isCurrent: () => Promise<boolean>,
 ): Promise<RenewOutcome> {
-  const deviceToken = await getDeviceToken();
-  if (!deviceToken)
+  const isWeb = Platform.OS === 'web';
+  const deviceToken = isWeb ? null : await getDeviceToken();
+  if (!isWeb && !deviceToken)
     return {
       ok: false,
       kind: 'session-expired',
@@ -253,9 +255,11 @@ async function exchangeDeviceToken(
     };
 
   try {
-    const response = await api.post('/Token/DeviceToken/Exchange', {
-      DeviceToken: deviceToken,
-    });
+    // En web el navegador adjunta automáticamente la cookie HttpOnly `nova_app_device_token`.
+    const response = await api.post(
+      '/Token/DeviceToken/Exchange',
+      isWeb ? {} : { DeviceToken: deviceToken },
+    );
     const envelope = AuthResponseSchema.parse(response.data);
     if (!envelope.Succeeded || !envelope.Data)
       throw new Error(envelope.Message || 'No se pudo renovar la sesión.');
@@ -446,13 +450,14 @@ export async function logoutSession(): Promise<void> {
   } catch {
     // Local logout must still complete while offline or after token expiration.
   } finally {
-    if (deviceToken) {
+    if (deviceToken || Platform.OS === 'web') {
       try {
         // Best effort: revokes the long-lived credential so a lost device
         // cannot recover a session even without a live access token.
-        await api.post('/Token/DeviceToken/Revoke', {
-          DeviceToken: deviceToken,
-        });
+        await api.post(
+          '/Token/DeviceToken/Revoke',
+          deviceToken ? { DeviceToken: deviceToken } : {},
+        );
       } catch {
         // The local session is cleared regardless.
       }
