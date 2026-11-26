@@ -60,7 +60,7 @@ export const LicenseMyStatusSchema = z.object({
   OfflineMayContinue: z.boolean(),
   Reason: z.string().min(1),
   Channel: z.union([z.literal(1), z.literal(3)]),
-  OfflineUntilUtc: utc.nullable(),
+  OfflineUntilUtc: utc.nullish(),
 });
 export const LicenseStatusResponseSchema = createResponseApiSchema(
   LicenseMyStatusSchema,
