@@ -1,0 +1,13 @@
+{
+  "preset": "nova",
+  "name": "Nova",
+  "appName": "Nova App",
+  "legalName": "NOVACORE DIGITAL S.A.C.S.",
+  "taxId": "20616769163",
+  "url": "https://novacoreperu.com",
+  "primaryColor": "#002aff",
+  "primaryBorderColor": "#0024db",
+  "accentColor": "#0059ff",
+  "splashColor": "#208AEF",
+  "lockup": null
+}

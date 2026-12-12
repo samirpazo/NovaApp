@@ -1,0 +1,28 @@
+{
+  "preset": "avofruit",
+  "name": "AvoPrime",
+  "appName": "AvoPrime App",
+  "legalName": "AVO FRUIT EXPORT S.A.C.",
+  "taxId": "20616548531",
+  "url": "https://app.avoprime.net",
+  "primaryColor": "#073E1E",
+  "primaryBorderColor": "#052e16",
+  "accentColor": "#0f7a3c",
+  "splashColor": "#073E1E",
+  "lockup": {
+    "width": 786,
+    "height": 217,
+    "isotype": {
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 217
+    },
+    "wordmark": {
+      "x": 261,
+      "y": 60,
+      "width": 525,
+      "height": 125
+    }
+  }
+}

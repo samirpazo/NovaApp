@@ -28,8 +28,10 @@ import { z } from 'zod';
 import { useAuthStore } from '@/auth';
 import { FormNText } from '@/components/forms';
 import { NButton } from '@/components/forms/NButton';
+import { BrandLockup } from '@/components/layout/BrandLockup';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { installationBranding } from '@/lib/installationBranding';
 
 const loginSchema = z.object({
   User: z
@@ -112,7 +114,7 @@ function LoginGraphic() {
       />
       <Path
         d="M183 340L197 287H247M378 8L365 60"
-        stroke="#0059ff"
+        stroke={installationBranding.accentColor}
         strokeWidth="4"
       />
       <Path
@@ -124,7 +126,7 @@ function LoginGraphic() {
         cx="510"
         cy="86"
         r="4"
-        fill="#0059ff"
+        fill={installationBranding.accentColor}
       />
       <Circle
         cx="135"
@@ -244,15 +246,10 @@ export default function LoginScreen() {
             <View style={[styles.page, wideLayout && styles.widePage]}>
               <View style={[styles.topbar, wideLayout && styles.wideTopbar]}>
                 <View style={styles.brand}>
-                  <Image
-                    source={require('@/assets/images/logo-nova_b.svg')}
-                    style={styles.logo}
-                    contentFit="contain"
-                    accessibilityLabel="NOVA"
+                  <BrandLockup
+                    surface="dark"
+                    height={36}
                   />
-                  <Text className="font-poppins-semibold text-2xl tracking-[-1px] text-[#f1f3f7]">
-                    NOVA
-                  </Text>
                 </View>
                 <Text className="font-poppins text-[11px] uppercase tracking-[2px] text-[#c0c6d1]">
                   Core Platform
@@ -381,8 +378,16 @@ export default function LoginScreen() {
 
                         <NButton
                           size="lg"
-                          className={`justify-between rounded-[9px] border border-[#0024db] bg-[#002aff] px-[17px] ${wideLayout ? 'h-[51px]' : 'h-[52px]'}`}
-                          style={styles.submitShadow}
+                          className={`justify-between rounded-[9px] border px-[17px] ${wideLayout ? 'h-[51px]' : 'h-[52px]'}`}
+                          style={[
+                            styles.submitShadow,
+                            {
+                              backgroundColor:
+                                installationBranding.primaryColor,
+                              borderColor:
+                                installationBranding.primaryBorderColor,
+                            },
+                          ]}
                           disabled={IsLoading}
                           onPress={submit}
                           accessibilityRole="button"
@@ -420,7 +425,7 @@ export default function LoginScreen() {
 
               <View style={styles.footer}>
                 <Text className="font-poppins text-[10px] tracking-[0.4px] text-[#b5becb]">
-                  © 2026 NOVA
+                  © 2026 {installationBranding.legalName}
                 </Text>
                 {wideLayout ? (
                   <Text className="font-poppins text-[10px] text-[#b5becb]">
@@ -515,7 +520,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#002aff',
+    backgroundColor: installationBranding.primaryColor,
     marginBottom: 27,
   },
   formHeader: { marginBottom: 30 },

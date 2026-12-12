@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { useAuthStore } from '@/auth/store';
 import {
+  DEFAULT_BRAND_COLOR,
   NOVA_COLORS,
   resolveThemeMode,
   saveOrQueueAppearance,
@@ -37,10 +38,10 @@ export default function AppearanceScreen() {
     resolveThemeMode(stored.Theme),
   );
   const [primaryColor, setPrimaryColor] = React.useState(
-    stored.PrimaryColor || '#002aff',
+    stored.PrimaryColor || DEFAULT_BRAND_COLOR,
   );
   const [headerColor, setHeaderColor] = React.useState(
-    stored.HeaderColor || '#002aff',
+    stored.HeaderColor || DEFAULT_BRAND_COLOR,
   );
   const [saving, setSaving] = React.useState(false);
   const [message, setMessage] = React.useState<{
@@ -67,8 +68,8 @@ export default function AppearanceScreen() {
       const preferences = useAppearanceStore.getState().preferences;
       isLeavingRef.current = false;
       setTheme(resolveThemeMode(preferences.Theme));
-      setPrimaryColor(preferences.PrimaryColor || '#002aff');
-      setHeaderColor(preferences.HeaderColor || '#002aff');
+      setPrimaryColor(preferences.PrimaryColor || DEFAULT_BRAND_COLOR);
+      setHeaderColor(preferences.HeaderColor || DEFAULT_BRAND_COLOR);
 
       return () => {
         isLeavingRef.current = true;
@@ -167,7 +168,7 @@ export default function AppearanceScreen() {
         onChangeText={onChange}
         autoCapitalize="none"
         className="h-9 text-xs"
-        placeholder="#002aff"
+        placeholder={DEFAULT_BRAND_COLOR}
       />
     </View>
   );

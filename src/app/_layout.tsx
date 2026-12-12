@@ -23,6 +23,7 @@ import { useAuthStore } from '@/auth/store';
 import { registerBackgroundSync } from '@/sync/background-task';
 import { syncScheduler } from '@/sync/scheduler';
 import {
+  DEFAULT_BRAND_COLOR,
   hexToHslChannels,
   headerUsesDarkForeground,
   resolveThemeMode,
@@ -44,7 +45,11 @@ export default function RootLayout() {
   const safeAppearance =
     appearanceUserId === sessionUserId
       ? appearance
-      : { Theme: 'system' as const, PrimaryColor: '#002aff', HeaderColor: '#002aff' };
+      : {
+          Theme: 'system' as const,
+          PrimaryColor: DEFAULT_BRAND_COLOR,
+          HeaderColor: DEFAULT_BRAND_COLOR,
+        };
   const isDark = colorScheme === 'dark';
   const setColorSchemeRef = React.useRef(setColorScheme);
 
@@ -89,16 +94,22 @@ export default function RootLayout() {
       style={[
         { flex: 1 },
         vars({
-          '--primary': hexToHslChannels(safeAppearance.PrimaryColor || '#002aff'),
-          '--ring': hexToHslChannels(safeAppearance.PrimaryColor || '#002aff'),
-          '--primary-selection': `${hexToHslChannels(safeAppearance.PrimaryColor || '#002aff')} / 15%`,
+          '--primary': hexToHslChannels(
+            safeAppearance.PrimaryColor || DEFAULT_BRAND_COLOR,
+          ),
+          '--ring': hexToHslChannels(
+            safeAppearance.PrimaryColor || DEFAULT_BRAND_COLOR,
+          ),
+          '--primary-selection': `${hexToHslChannels(safeAppearance.PrimaryColor || DEFAULT_BRAND_COLOR)} / 15%`,
         }),
       ]}
     >
       <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
         <StatusBar
           style={
-            headerUsesDarkForeground(safeAppearance.HeaderColor || '#002aff')
+            headerUsesDarkForeground(
+              safeAppearance.HeaderColor || DEFAULT_BRAND_COLOR,
+            )
               ? 'dark'
               : 'light'
           }

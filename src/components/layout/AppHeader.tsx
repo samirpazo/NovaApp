@@ -5,7 +5,9 @@ import { Text } from '@/components/ui/text';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { loadMyProfilePhoto } from '@/lib/person-photo';
 import { getLastPull, pullNova, useSyncState } from '@/sync';
+import { installationBranding } from '@/lib/installationBranding';
 import {
+  DEFAULT_BRAND_COLOR,
   headerUsesDarkForeground,
   useAppearanceStore,
 } from '@/theme/appearance';
@@ -26,7 +28,7 @@ export function AppHeader({ pendingChanges, sceneGutter }: AppHeaderProps) {
   const user = useAuthStore((state) => state.Session?.User);
   const [photo, setPhoto] = React.useState<string | null>(null);
   const headerColor = useAppearanceStore(
-    (state) => state.preview.HeaderColor || '#002aff',
+    (state) => state.preview.HeaderColor || DEFAULT_BRAND_COLOR,
   );
   const darkForeground = headerUsesDarkForeground(headerColor);
   const foregroundClass = darkForeground ? 'text-zinc-950' : 'text-white';
@@ -116,7 +118,7 @@ export function AppHeader({ pendingChanges, sceneGutter }: AppHeaderProps) {
             numberOfLines={1}
             className={foregroundClass}
           >
-            {user?.FullName || user?.UsrName || 'Nova'}
+            {user?.FullName || user?.UsrName || installationBranding.name}
           </Text>
           <View className="flex-row items-center gap-1.5">
             <View className={`h-2 w-2 rounded-full ${dotClass}`} />

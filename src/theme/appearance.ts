@@ -5,14 +5,21 @@ import { getActiveIdentityKey } from '@/database';
 import { z } from 'zod';
 import { create } from 'zustand';
 
-export const NOVA_COLORS = [
-  '#002aff',
-  '#06b6d4',
-  '#10b981',
-  '#8b5cf6',
-  '#f59e0b',
-  '#e11d48',
-] as const;
+import { installationBranding } from '@/lib/installationBranding';
+
+export const DEFAULT_BRAND_COLOR = installationBranding.primaryColor;
+
+export const NOVA_COLORS = Array.from(
+  new Set([
+    installationBranding.primaryColor,
+    '#002aff',
+    '#06b6d4',
+    '#10b981',
+    '#8b5cf6',
+    '#f59e0b',
+    '#e11d48',
+  ]),
+);
 
 export const ThemeModeSchema = z.enum(['light', 'dark', 'system']);
 export type ThemeMode = z.infer<typeof ThemeModeSchema>;
@@ -38,8 +45,8 @@ const DEFAULTS: Required<
   Pick<AppearancePreferences, 'Theme' | 'PrimaryColor' | 'HeaderColor'>
 > = {
   Theme: 'system',
-  PrimaryColor: '#002aff',
-  HeaderColor: '#002aff',
+  PrimaryColor: DEFAULT_BRAND_COLOR,
+  HeaderColor: DEFAULT_BRAND_COLOR,
 };
 
 export function resolveThemeMode(value: unknown): ThemeMode {
@@ -270,7 +277,7 @@ export async function flushPendingAppearance(
 }
 
 export function hexToHslChannels(hex: string): string {
-  const safe = /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#002aff';
+  const safe = /^#[0-9a-f]{6}$/i.test(hex) ? hex : DEFAULT_BRAND_COLOR;
   const [r, g, b] = [1, 3, 5].map(
     (index) => Number.parseInt(safe.slice(index, index + 2), 16) / 255,
   );

@@ -5,6 +5,7 @@ import { useAuthStore } from '@/auth/store';
 import { NButton } from '@/components/forms/NButton';
 import { Text } from '@/components/ui/text';
 import { formatters } from '@/lib/formatter';
+import { installationBranding } from '@/lib/installationBranding';
 import {
   LICENSE_ENFORCEMENT,
   initializeLicense,
@@ -64,7 +65,7 @@ export function NLicenseNotice() {
           ? license.Message
             ? 'Permiso offline vigente'
             : 'Licencia offline próxima a vencer'
-          : 'Licencia de Nova App'}
+          : `Licencia de ${installationBranding.appName}`}
       </Text>
       <Text variant="caption">
         {license.State === 'valid'

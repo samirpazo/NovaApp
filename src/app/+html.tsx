@@ -1,6 +1,7 @@
 // Learn more https://docs.expo.dev/router/reference/static-rendering/#root-html
 
 import { ScrollViewStyleReset } from 'expo-router/html';
+import { installationBranding } from '@/lib/installationBranding';
 
 // This file is web-only and used to configure the root HTML for every
 // web page during static rendering.
@@ -13,13 +14,17 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="theme-color" content={installationBranding.primaryColor} />
 
         <ScrollViewStyleReset />
 
-        <title>Nova App - Visitas Técnicas</title>
-        <meta name="description" content="App oficial de visitas técnicas de Nova" />
-        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-        <link rel="shortcut icon" href="/favicon.ico" />
+        <title>{installationBranding.appName} - Visitas Técnicas</title>
+        <meta
+          name="description"
+          content={`App oficial de visitas técnicas de ${installationBranding.name}`}
+        />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       </head>
       <body>{children}</body>
     </html>
