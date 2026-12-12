@@ -83,18 +83,18 @@ button[type="button"] span > div,
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 0 0% 98%;
     --foreground: 0 0% 14.5%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 14.5%;
     --primary: 145 80% 14%;
     --primary-foreground: 0 0% 98.5%;
     --primary-selection: 145 80% 14% / 15%;
-    --secondary: 0 0% 97%;
+    --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 20.5%;
-    --muted: 0 0% 97%;
-    --muted-foreground: 0 0% 55.6%;
-    --accent: 0 0% 97%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 45%;
+    --accent: 0 0% 96%;
     --accent-foreground: 0 0% 20.5%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98.5%;
@@ -102,34 +102,34 @@ button[type="button"] span > div,
     --success-foreground: 0 0% 100%;
     --warning: 38 92% 50%;
     --warning-foreground: 30 30% 12%;
-    --border: 0 0% 92.2%;
-    --input: 0 0% 92.2%;
+    --border: 0 0% 90%;
+    --input: 0 0% 88%;
     --ring: 145 80% 14%;
     --radius: 0.625rem;
   }
 
   .dark {
-    --background: 0 0% 4%;
-    --foreground: 0 0% 98.5%;
-    --card: 0 0% 9%;
-    --card-foreground: 0 0% 98.5%;
-    --primary: 145 80% 14%;
+    --background: 0 0% 7%;
+    --foreground: 0 0% 96%;
+    --card: 0 0% 11.5%;
+    --card-foreground: 0 0% 96%;
+    --primary: 145 67% 37%;
     --primary-foreground: 0 0% 98.5%;
-    --primary-selection: 145 80% 14% / 15%;
-    --secondary: 0 0% 15%;
-    --secondary-foreground: 0 0% 98.5%;
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 70.8%;
-    --accent: 0 0% 15%;
-    --accent-foreground: 0 0% 98.5%;
-    --destructive: 0 63% 49%;
+    --primary-selection: 145 67% 37% / 18%;
+    --secondary: 0 0% 16%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 0 0% 16%;
+    --muted-foreground: 0 0% 68%;
+    --accent: 0 0% 17%;
+    --accent-foreground: 0 0% 96%;
+    --destructive: 0 72% 58%;
     --destructive-foreground: 0 0% 98.5%;
     --success: 160 84% 39%;
     --success-foreground: 0 0% 9%;
     --warning: 42 94% 58%;
     --warning-foreground: 30 30% 10%;
-    --border: 0 0% 100% / 10%;
-    --input: 0 0% 100% / 15%;
-    --ring: 145 80% 14%;
+    --border: 0 0% 100% / 12%;
+    --input: 0 0% 100% / 16%;
+    --ring: 145 67% 37%;
   }
 }

@@ -1,5 +1,10 @@
 import { AppHeader } from '@/components/layout/AppHeader';
 import { useSyncIndicators } from '@/sync/useSyncIndicators';
+import {
+  DEFAULT_BRAND_COLOR,
+  getDarkModePrimaryColor,
+  useAppearanceStore,
+} from '@/theme/appearance';
 import { Tabs } from 'expo-router';
 import {
   CircleUserRound,
@@ -30,6 +35,10 @@ export default function TabLayout() {
   const dark = colorScheme === 'dark';
   const horizontalGutter = width < 768 ? 16 : 24;
   const { conflicts, pendingChanges } = useSyncIndicators();
+  const rawPrimary = useAppearanceStore(
+    (state) => state.preview.PrimaryColor || DEFAULT_BRAND_COLOR,
+  );
+  const activeTint = dark ? getDarkModePrimaryColor(rawPrimary) : rawPrimary;
 
   return (
     <Tabs
@@ -41,13 +50,13 @@ export default function TabLayout() {
           />
         ),
         sceneStyle: {
-          backgroundColor: dark ? '#0a0a0a' : '#ffffff',
+          backgroundColor: dark ? '#121212' : '#fafafa',
           paddingHorizontal: horizontalGutter,
         },
-        tabBarActiveTintColor: dark ? '#f4f4f5' : '#18181b',
-        tabBarInactiveTintColor: dark ? '#71717a' : '#71717a',
+        tabBarActiveTintColor: activeTint,
+        tabBarInactiveTintColor: dark ? '#8e8e93' : '#71717a',
         tabBarStyle: {
-          backgroundColor: dark ? '#0a0a0a' : '#ffffff',
+          backgroundColor: dark ? '#18181b' : '#ffffff',
           borderTopColor: dark ? '#27272a' : '#e4e4e7',
           height: 60,
           paddingTop: 5,

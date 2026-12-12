@@ -276,6 +276,109 @@ export async function flushPendingAppearance(
   }
 }
 
+const DARK_PRIMARY_MIN_LUMINANCE = 0.26;
+
+function getRgbChannels(hexColor: string) {
+  const safe = /^#[0-9a-f]{6}$/i.test(hexColor) ? hexColor : DEFAULT_BRAND_COLOR;
+  return {
+    red: Number.parseInt(safe.slice(1, 3), 16),
+    green: Number.parseInt(safe.slice(3, 5), 16),
+    blue: Number.parseInt(safe.slice(5, 7), 16),
+  };
+}
+
+function getRelativeLuminance(red: number, green: number, blue: number): number {
+  const [r, g, b] = [red, green, blue].map((channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function rgbToHsl(red: number, green: number, blue: number) {
+  const r = red / 255;
+  const g = green / 255;
+  const b = blue / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return { h: (h / 6) * 360, s, l };
+}
+
+function hslToRgb(h: number, s: number, l: number) {
+  const hue = h / 360;
+  if (s === 0) {
+    const v = l * 255;
+    return { red: v, green: v, blue: v };
+  }
+  const hue2rgb = (p: number, q: number, t: number) => {
+    let tt = t;
+    if (tt < 0) tt += 1;
+    if (tt > 1) tt -= 1;
+    if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+    if (tt < 1 / 2) return q;
+    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  return {
+    red: hue2rgb(p, q, hue + 1 / 3) * 255,
+    green: hue2rgb(p, q, hue) * 255,
+    blue: hue2rgb(p, q, hue - 1 / 3) * 255,
+  };
+}
+
+function toHex(value: number): string {
+  return Math.max(0, Math.min(255, Math.round(value)))
+    .toString(16)
+    .padStart(2, '0');
+}
+
+/**
+ * Eleva la luminosidad de colores primarios oscuros (p. ej. #073E1E o #002aff)
+ * en modo oscuro, preservando el tono para garantizar contraste en iconos,
+ * badges y botones sobre superficies oscuras.
+ */
+export function getDarkModePrimaryColor(hexColor: string): string {
+  const safe = /^#[0-9a-f]{6}$/i.test(hexColor) ? hexColor : DEFAULT_BRAND_COLOR;
+  const { red, green, blue } = getRgbChannels(safe);
+  if (getRelativeLuminance(red, green, blue) >= DARK_PRIMARY_MIN_LUMINANCE) {
+    return safe;
+  }
+  const { h, s, l } = rgbToHsl(red, green, blue);
+  const clampedS = Math.min(s, 0.78);
+  let low = l;
+  let high = 0.85;
+  for (let i = 0; i < 24; i += 1) {
+    const mid = (low + high) / 2;
+    const candidate = hslToRgb(h, clampedS, mid);
+    if (
+      getRelativeLuminance(candidate.red, candidate.green, candidate.blue) <
+      DARK_PRIMARY_MIN_LUMINANCE
+    ) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  const resolved = hslToRgb(h, clampedS, high);
+  return `#${toHex(resolved.red)}${toHex(resolved.green)}${toHex(resolved.blue)}`;
+}
+
+export function getPrimaryForegroundHsl(hexColor: string): string {
+  const { red, green, blue } = getRgbChannels(hexColor);
+  const luminance = getRelativeLuminance(red, green, blue);
+  return 1.05 / (luminance + 0.05) >= 4.5 ? '0 0% 98.5%' : '221 39% 11%';
+}
+
 export function hexToHslChannels(hex: string): string {
   const safe = /^#[0-9a-f]{6}$/i.test(hex) ? hex : DEFAULT_BRAND_COLOR;
   const [r, g, b] = [1, 3, 5].map(
@@ -299,11 +402,6 @@ export function hexToHslChannels(hex: string): string {
 
 export function headerUsesDarkForeground(color: string): boolean {
   if (!/^#[\da-f]{6}$/i.test(color)) return false;
-  const channels = [1, 3, 5].map(
-    (index) => Number.parseInt(color.slice(index, index + 2), 16) / 255,
-  );
-  const [red, green, blue] = channels.map((channel) =>
-    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
-  );
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.179;
+  const { red, green, blue } = getRgbChannels(color);
+  return getRelativeLuminance(red, green, blue) > 0.179;
 }

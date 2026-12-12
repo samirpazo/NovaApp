@@ -7,6 +7,7 @@ import {
 import { Platform } from 'react-native';
 
 import { getActiveIdentityKey } from '@/database';
+import { installationBranding } from '@/lib/installationBranding';
 import { getAccessToken } from '@/sync/config';
 
 const MUTATING_METHODS = ['post', 'put', 'patch', 'delete'];
@@ -282,6 +283,26 @@ async function performRefresh(
   }
 }
 
+const LICENSE_ERROR_MESSAGES: Record<string, string> = {
+  'license-seat-unassigned':
+    'Tu usuario no tiene un asiento de app asignado. Solicita al administrador habilitarlo en Seguridad → Licencias.',
+  'license-not-installed':
+    'No hay una licencia instalada en el servidor.',
+  'license-account-ineligible':
+    'Tu cuenta no está habilitada para usar la licencia de la app.',
+  'license-device-limit-exceeded':
+    'Alcanzaste el límite de dispositivos permitidos para tu usuario.',
+  'license-expired':
+    'La licencia ha vencido. Contacta al administrador.',
+  'license-channel-invalid':
+    'El canal de licencia solicitado no es válido.',
+};
+
+function formatApiErrorText(raw: string): string {
+  const trimmed = raw.trim();
+  return LICENSE_ERROR_MESSAGES[trimmed] ?? trimmed;
+}
+
 export function getApiErrorMessage(error: unknown): string {
   if (error instanceof AxiosError) {
     const data = error.response?.data;
@@ -289,7 +310,8 @@ export function getApiErrorMessage(error: unknown): string {
       const body = data as Record<string, unknown>;
       for (const key of ['Message', 'message', 'detail']) {
         const message = body[key];
-        if (typeof message === 'string' && message.trim()) return message;
+        if (typeof message === 'string' && message.trim())
+          return formatApiErrorText(message);
       }
       const errors = body.errors;
       if (Array.isArray(errors)) {
@@ -298,23 +320,25 @@ export function getApiErrorMessage(error: unknown): string {
           const detail = item as Record<string, unknown>;
           for (const key of ['Detail', 'detail', 'Message', 'message']) {
             const message = detail[key];
-            if (typeof message === 'string' && message.trim()) return message;
+            if (typeof message === 'string' && message.trim())
+              return formatApiErrorText(message);
           }
         }
       } else if (errors && typeof errors === 'object') {
         for (const messages of Object.values(errors)) {
           if (Array.isArray(messages) && typeof messages[0] === 'string')
-            return messages[0];
+            return formatApiErrorText(messages[0]);
         }
       }
       if (typeof body.title === 'string' && body.title.trim())
-        return body.title;
+        return formatApiErrorText(body.title);
     }
     if (error.code === 'ECONNABORTED')
-      return 'La conexión con Nova agotó el tiempo de espera.';
-    if (!error.response) return 'No se pudo conectar con el servidor de Nova.';
+      return `La conexión con ${installationBranding.name} agotó el tiempo de espera.`;
+    if (!error.response)
+      return `No se pudo conectar con el servidor de ${installationBranding.name}.`;
   }
   return error instanceof Error
-    ? error.message
+    ? formatApiErrorText(error.message)
     : 'No se pudo completar la sincronización.';
 }

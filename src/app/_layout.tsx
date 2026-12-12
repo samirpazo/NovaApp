@@ -24,6 +24,8 @@ import { registerBackgroundSync } from '@/sync/background-task';
 import { syncScheduler } from '@/sync/scheduler';
 import {
   DEFAULT_BRAND_COLOR,
+  getDarkModePrimaryColor,
+  getPrimaryForegroundHsl,
   hexToHslChannels,
   headerUsesDarkForeground,
   resolveThemeMode,
@@ -88,19 +90,21 @@ export default function RootLayout() {
 
   if (!fontsLoaded || !appearanceReady) return null;
 
+  const rawPrimary = safeAppearance.PrimaryColor || DEFAULT_BRAND_COLOR;
+  const resolvedPrimary = isDark
+    ? getDarkModePrimaryColor(rawPrimary)
+    : rawPrimary;
+
   return (
     <GestureHandlerRootView
       className="flex-1 bg-background"
       style={[
         { flex: 1 },
         vars({
-          '--primary': hexToHslChannels(
-            safeAppearance.PrimaryColor || DEFAULT_BRAND_COLOR,
-          ),
-          '--ring': hexToHslChannels(
-            safeAppearance.PrimaryColor || DEFAULT_BRAND_COLOR,
-          ),
-          '--primary-selection': `${hexToHslChannels(safeAppearance.PrimaryColor || DEFAULT_BRAND_COLOR)} / 15%`,
+          '--primary': hexToHslChannels(resolvedPrimary),
+          '--primary-foreground': getPrimaryForegroundHsl(resolvedPrimary),
+          '--ring': hexToHslChannels(resolvedPrimary),
+          '--primary-selection': `${hexToHslChannels(resolvedPrimary)} / ${isDark ? '18%' : '15%'}`,
         }),
       ]}
     >

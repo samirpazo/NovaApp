@@ -1,4 +1,5 @@
 import { useAuthStore } from '@/auth';
+import { installationBranding } from '@/lib/installationBranding';
 import { ProfileAvatar } from '@/components/account/profile-avatar';
 import { NButton } from '@/components/forms/NButton';
 import { Card } from '@/components/ui/card';
@@ -172,7 +173,9 @@ export default function ProfileTab() {
           />
           <View className="min-w-0 flex-1">
             <Text variant="small">Credencial QR</Text>
-            <Text variant="caption">Identifica tu cuenta dentro de Nova</Text>
+            <Text variant="caption">
+              Identifica tu cuenta dentro de {installationBranding.name}
+            </Text>
           </View>
         </View>
         <View className="rounded-md bg-white p-2.5">
@@ -187,7 +190,8 @@ export default function ProfileTab() {
           variant="caption"
           className="text-center"
         >
-          Presenta este código cuando un proceso de Nova lo solicite
+          Presenta este código cuando un proceso de {installationBranding.name}{' '}
+          lo solicite
         </Text>
       </Card>
 
@@ -223,6 +227,15 @@ export default function ProfileTab() {
         />
         <Text className="text-destructive">Cerrar sesión</Text>
       </NButton>
+
+      <View className="items-center gap-0.5 pt-2 opacity-60">
+        <Text className="font-poppins-semibold text-[10px] tracking-[0.5px] text-muted-foreground">
+          NOVACORE DIGITAL S.A.C.S.
+        </Text>
+        <Text className="font-poppins text-[10px] text-muted-foreground">
+          RUC 20616769163 · © 2026
+        </Text>
+      </View>
     </ScrollView>
   );
 }
