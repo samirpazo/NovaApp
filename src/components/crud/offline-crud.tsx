@@ -424,7 +424,10 @@ export function NCrud<
                 onPress={() => setFiltersOpen((value) => !value)}
                 accessibilityLabel="Mostrar filtros"
               >
-                <SlidersHorizontal size={15} />
+                <SlidersHorizontal
+                  size={15}
+                  className="text-foreground"
+                />
                 {activeFilterCount > 0 ? (
                   <View className="absolute right-0 top-0 h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1">
                     <Text className="text-[8px] font-bold text-primary-foreground">

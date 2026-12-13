@@ -90,7 +90,15 @@ export function NSelect<TItem extends SelectItem = SelectItem>({
     [itemValue],
   );
   const textOf = React.useCallback(
-    (item: TItem) => String(getProperty(item, String(itemText)) ?? ''),
+    (item: TItem) => {
+      const primary = getProperty(item, String(itemText));
+      if (primary != null && String(primary) !== '') return String(primary);
+      if (itemText === 'text') {
+        const fallback = getProperty(item, 'label');
+        if (fallback != null) return String(fallback);
+      }
+      return '';
+    },
     [itemText],
   );
   const selectedValues = React.useMemo(() => {
@@ -203,7 +211,12 @@ export function NSelect<TItem extends SelectItem = SelectItem>({
           >
             <RNRSelectValue
               placeholder={loading ? 'Cargando...' : placeholder}
-              className="font-poppins text-xs"
+              className={cn(
+                'font-poppins text-xs',
+                !selectedItems.length
+                  ? 'text-muted-foreground'
+                  : 'text-foreground',
+              )}
             />
           </SelectTrigger>
           <SelectContent portalHost={portalHost} className="w-full">

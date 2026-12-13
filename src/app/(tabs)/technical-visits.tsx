@@ -2,7 +2,7 @@ import { assertLicenseWriteAllowed } from '@/licensing/service';
 import { Q } from '@nozbe/watermelondb';
 import { randomUUID } from 'expo-crypto';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Eye } from 'lucide-react-native';
+import { Eye, UserCheck } from 'lucide-react-native';
 import * as React from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 
@@ -100,6 +100,7 @@ export default function TechnicalVisitsScreen() {
   const [farms, setFarms] = React.useState<OagFruitFarmModel[]>([]);
   const [scheduleDraft, setScheduleDraft] =
     React.useState<ScheduleDraft | null>(null);
+  const [scheduleError, setScheduleError] = React.useState<string | null>(null);
 
   const refresh = React.useCallback(async () => {
     const personId = user?.PrsID ?? 0;
@@ -241,18 +242,21 @@ export default function TechnicalVisitsScreen() {
   ];
 
   const campaignOptions = campaigns.map((campaign) => ({
-    label: campaign.CmpName,
+    text: campaign.CmpName,
     value: campaign.CmpID,
   }));
   const plotOptions = plots.map((plot) => ({
-    label: `${plot.PlfName} · ${farms.find((farm) => farm.FrfID === plot.FrfID)?.FrfName ?? 'Fundo'}`,
+    text: `${plot.PlfName} · ${farms.find((farm) => farm.FrfID === plot.FrfID)?.FrfName ?? 'Fundo'}`,
     value: plot.PlfID,
   }));
-  const updateDraft = (value: Partial<ScheduleDraft>) =>
+  const updateDraft = (value: Partial<ScheduleDraft>) => {
+    setScheduleError(null);
     setScheduleDraft((current) =>
       current ? { ...current, ...value } : current,
     );
-  const openNewSchedule = () =>
+  };
+  const openNewSchedule = () => {
+    setScheduleError(null);
     setScheduleDraft({
       PlfID: null,
       CmpID: null,
@@ -260,7 +264,9 @@ export default function TechnicalVisitsScreen() {
       TvsObservation: '',
       TvsVisitType: 0,
     });
-  const openSchedule = (row: TechnicalVisitScheduleRow) =>
+  };
+  const openSchedule = (row: TechnicalVisitScheduleRow) => {
+    setScheduleError(null);
     setScheduleDraft({
       id: row.id,
       PlfID: schedules.find((item) => item.id === row.id)?.PlfID ?? null,
@@ -270,18 +276,22 @@ export default function TechnicalVisitsScreen() {
       TvsVisitType:
         schedules.find((item) => item.id === row.id)?.TvsVisitType ?? 0,
     });
+  };
   const saveSchedule = async () => {
     const personId = user?.PrsID ?? 0;
     if (
       !scheduleDraft?.PlfID ||
       !scheduleDraft.CmpID ||
       !scheduleDraft.TvsScheduledDate ||
+      !scheduleDraft.TvsVisitType ||
       personId <= 0
     ) {
-      Alert.alert(
-        'Completa la programación',
-        'Selecciona lote, campaña y fecha. Se requiere una cuenta vinculada a un supervisor.',
-      );
+      const msg =
+        personId <= 0
+          ? 'Tu usuario no tiene una persona vinculada para programar visitas.'
+          : 'Selecciona lote, campaña, fecha y tipo de visita antes de guardar.';
+      setScheduleError(msg);
+      Alert.alert('Completa la programación', msg);
       return false;
     }
     const plot = plots.find((item) => item.PlfID === scheduleDraft.PlfID);
@@ -393,11 +403,67 @@ export default function TechnicalVisitsScreen() {
     );
   });
 
+  const totalCount = rows.length;
+  const pendingCount = rows.filter(
+    (row) => row.VisitStatus === 'Sin registrar',
+  ).length;
+  const registeredCount = rows.filter(
+    (row) => row.VisitStatus === 'Registrado',
+  ).length;
+
   return (
     <ScrollView
       className="flex-1"
-      contentContainerClassName="gap-4 py-4"
+      contentContainerClassName="gap-3 py-3 pb-20"
     >
+      {!scheduleDraft ? (
+        <View className="gap-2">
+          <View className="flex-row gap-2">
+            {(
+              [
+                { key: 'all', label: 'Todas', count: totalCount },
+                { key: 'pending', label: 'Pendientes', count: pendingCount },
+                {
+                  key: 'registered',
+                  label: 'Registradas',
+                  count: registeredCount,
+                },
+              ] as const
+            ).map((chip) => {
+              const active = visitStatus === chip.key;
+              return (
+                <Pressable
+                  key={chip.key}
+                  onPress={() => setVisitStatus(chip.key)}
+                  className={`flex-1 flex-row items-center justify-between rounded-lg border px-2.5 py-2 ${
+                    active
+                      ? 'border-primary bg-primary/15'
+                      : 'border-border bg-card'
+                  }`}
+                >
+                  <Text
+                    className={`text-[11px] ${
+                      active
+                        ? 'font-poppins-semibold text-primary'
+                        : 'text-muted-foreground'
+                    }`}
+                  >
+                    {chip.label}
+                  </Text>
+                  <Text
+                    className={`font-poppins-semibold text-xs ${
+                      active ? 'text-primary' : 'text-foreground'
+                    }`}
+                  >
+                    {chip.count}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
+
       <NCrud
         title="Programación de visitas técnicas"
         offline={{ resource: SYNC_RESOURCES.OagTechnicalVisitSchedule }}
@@ -447,6 +513,33 @@ export default function TechnicalVisitsScreen() {
                   onChange={(value) => updateDraft({ TvsScheduledDate: value })}
                   required
                 />
+                <NSelectDefinition
+                  defCode="OAG_TECHNICAL_VISIT_TYPE"
+                  label="Tipo de Visita"
+                  value={scheduleDraft.TvsVisitType || null}
+                  onChange={(value) =>
+                    updateDraft({ TvsVisitType: Number(value) || 0 })
+                  }
+                  placeholder="Seleccionar tipo de visita..."
+                  required
+                />
+                <View className="flex-row items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2">
+                  <UserCheck
+                    size={15}
+                    className="text-primary"
+                  />
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      Ingeniero de Campo
+                    </Text>
+                    <Text
+                      className="text-xs font-poppins-semibold"
+                      numberOfLines={1}
+                    >
+                      {user?.FullName || user?.UsrName || 'Usuario actual'}
+                    </Text>
+                  </View>
+                </View>
                 <NText
                   label="Observación"
                   value={scheduleDraft.TvsObservation}
@@ -454,6 +547,14 @@ export default function TechnicalVisitsScreen() {
                   multiline
                   numberOfLines={3}
                 />
+                {scheduleError ? (
+                  <Text
+                    className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                    role="alert"
+                  >
+                    {scheduleError}
+                  </Text>
+                ) : null}
                 {!plotOptions.length || !campaignOptions.length ? (
                   <Text className="text-xs text-warning">
                     Faltan lotes o campañas descargados. Sincroniza los datos

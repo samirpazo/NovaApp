@@ -253,17 +253,21 @@ export function NCrudToolbar<T extends NCrudRow>({
 
   const showSearch = config.search !== false && config.searchInput !== false;
   const openActionMenu = () => {
-    if (Platform.OS === 'web') {
-      setMenuOpen((value) => !value);
+    if (menuOpen) {
+      setMenuOpen(false);
       return;
     }
-    menuTriggerRef.current?.measureInWindow((x, y, _width, height) => {
-      setMenuPosition({
-        left: Math.max(8, Math.min(x, windowWidth - 216)),
-        top: Math.max(8, Math.min(y + height + 4, windowHeight - 180)),
+    if (menuTriggerRef.current?.measureInWindow) {
+      menuTriggerRef.current.measureInWindow((x, y, _width, height) => {
+        setMenuPosition({
+          left: Math.max(8, Math.min(x, windowWidth - 216)),
+          top: Math.max(8, Math.min(y + height + 4, windowHeight - 180)),
+        });
+        setMenuOpen(true);
       });
-      setMenuOpen(true);
-    });
+      return;
+    }
+    setMenuOpen(true);
   };
 
   return (
@@ -283,7 +287,10 @@ export function NCrudToolbar<T extends NCrudRow>({
               onPress={onBack}
               accessibilityLabel="Volver"
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft
+                size={16}
+                className="text-foreground"
+              />
             </NButton>
           ) : null}
           <Text className="font-poppins-bold text-[11px] uppercase tracking-[2px]">
@@ -302,6 +309,27 @@ export function NCrudToolbar<T extends NCrudRow>({
               </Text>
             ) : null}
 
+            {isMobile && actions.some((action) => action.id === 'add') ? (
+              <NButton
+                className="h-8 px-2.5"
+                disabled={busy}
+                onPress={() => {
+                  const addAction = actions.find(
+                    (action) => action.id === 'add',
+                  );
+                  if (addAction) run(addAction);
+                }}
+              >
+                <Plus
+                  size={14}
+                  className="text-primary-foreground"
+                />
+                <Text className="text-[11px] font-poppins-semibold text-primary-foreground">
+                  Nuevo
+                </Text>
+              </NButton>
+            ) : null}
+
             {isMobile && actions.length > 0 ? (
               <View className="relative z-50">
                 <Pressable
@@ -315,13 +343,11 @@ export function NCrudToolbar<T extends NCrudRow>({
                   <Text className="font-poppins-bold text-[9px] uppercase tracking-[1.5px] text-muted-foreground">
                     Acciones
                   </Text>
-                  <ChevronDown size={14} />
+                  <ChevronDown
+                    size={14}
+                    className="text-muted-foreground"
+                  />
                 </Pressable>
-                {menuOpen && Platform.OS === 'web' ? (
-                  <View className="absolute left-0 top-10 z-50 w-52 overflow-hidden rounded-lg border border-border bg-card py-1 shadow-lg">
-                    {actions.map((action) => renderAction(action, true))}
-                  </View>
-                ) : null}
               </View>
             ) : null}
 
@@ -351,29 +377,27 @@ export function NCrudToolbar<T extends NCrudRow>({
           </View>
         ) : null}
       </View>
-      {Platform.OS !== 'web' ? (
-        <Modal
-          transparent
-          visible={menuOpen}
-          animationType="fade"
-          presentationStyle="overFullScreen"
-          onRequestClose={() => setMenuOpen(false)}
-        >
-          <View className="flex-1">
-            <Pressable
-              accessibilityLabel="Cerrar acciones"
-              className="absolute inset-0"
-              onPress={() => setMenuOpen(false)}
-            />
-            <View
-              style={{ position: 'absolute', ...menuPosition }}
-              className="w-52 overflow-hidden rounded-lg border border-border bg-card py-1 shadow-lg"
-            >
-              {actions.map((action) => renderAction(action, true))}
-            </View>
+      <Modal
+        transparent
+        visible={menuOpen}
+        animationType="fade"
+        presentationStyle="overFullScreen"
+        onRequestClose={() => setMenuOpen(false)}
+      >
+        <View className="flex-1">
+          <Pressable
+            accessibilityLabel="Cerrar acciones"
+            className="absolute inset-0"
+            onPress={() => setMenuOpen(false)}
+          />
+          <View
+            style={{ position: 'absolute', ...menuPosition }}
+            className="w-52 overflow-hidden rounded-lg border border-border bg-card py-1 shadow-lg"
+          >
+            {actions.map((action) => renderAction(action, true))}
           </View>
-        </Modal>
-      ) : null}
+        </View>
+      </Modal>
     </>
   );
 }

@@ -376,7 +376,7 @@ export function getDarkModePrimaryColor(hexColor: string): string {
 export function getPrimaryForegroundHsl(hexColor: string): string {
   const { red, green, blue } = getRgbChannels(hexColor);
   const luminance = getRelativeLuminance(red, green, blue);
-  return 1.05 / (luminance + 0.05) >= 4.5 ? '0 0% 98.5%' : '221 39% 11%';
+  return luminance > 0.45 ? '221 39% 11%' : '0 0% 98.5%';
 }
 
 export function hexToHslChannels(hex: string): string {

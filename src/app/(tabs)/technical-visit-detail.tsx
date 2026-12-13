@@ -464,6 +464,7 @@ export default function TechnicalVisitDetailScreen() {
   const [observation, setObservation] = React.useState('');
   const [locationAttempt, setLocationAttempt] = React.useState(0);
   const [locationError, setLocationError] = React.useState<string | null>(null);
+  const [locationDismissed, setLocationDismissed] = React.useState(false);
   const [locating, setLocating] = React.useState(false);
   const draftRef = React.useRef<TechnicalVisitSnapshot | null>(null);
   const [saving, setSaving] = React.useState(false);
@@ -898,14 +899,7 @@ export default function TechnicalVisitDetailScreen() {
   }, [id, scheduleId, locationAttempt]);
 
   const save = async () => {
-    if (
-      !model ||
-      !snapshot ||
-      saving ||
-      locating ||
-      (!id && (!latitude || !longitude))
-    )
-      return;
+    if (!model || !snapshot || saving || locating) return;
     setSaveFeedback(null);
     const parsedDate = DateTime.fromISO(date.trim(), { setZone: true });
     const lat = latitude.trim() ? Number(latitude) : null;
@@ -1753,6 +1747,25 @@ export default function TechnicalVisitDetailScreen() {
     markDraftDirty();
   };
 
+  if (!id && !scheduleId)
+    return (
+      <View className="flex-1 items-center justify-center gap-3 px-6">
+        <Text className="text-center text-sm text-muted-foreground">
+          Selecciona una visita programada para ver o registrar su detalle.
+        </Text>
+        <NButton
+          variant="outline"
+          onPress={() => router.replace('/technical-visits')}
+        >
+          <ArrowLeft
+            size={15}
+            className="text-foreground"
+          />
+          <Text>Volver a visitas</Text>
+        </NButton>
+      </View>
+    );
+
   if (!model || !snapshot || (id && model.id !== id))
     return (
       <View className="flex-1 items-center justify-center">
@@ -1768,35 +1781,64 @@ export default function TechnicalVisitDetailScreen() {
       contentContainerClassName="mx-auto w-full max-w-7xl gap-4 px-3 py-3 pb-24 md:gap-6 md:px-4 md:py-5 md:pb-28"
     >
       <Modal
-        visible={locating || locationError !== null}
+        visible={locating || (locationError !== null && !locationDismissed)}
         transparent
         animationType="fade"
-        onRequestClose={() => {}}
+        onRequestClose={() => {
+          if (!locating) setLocationDismissed(true);
+        }}
       >
-        <View className="flex-1 items-center justify-center bg-black/50">
+        <View className="flex-1 items-center justify-center bg-black/50 px-5">
           <View
             accessibilityViewIsModal
-            className="items-center gap-3 rounded-lg border border-border bg-background p-6"
+            className="w-full max-w-sm items-center gap-3 rounded-xl border border-border bg-card p-6"
           >
             {locating ? (
               <>
                 <ActivityIndicator accessibilityLabel="Obteniendo ubicación" />
-                <Text role="status">Obteniendo ubicación…</Text>
+                <Text role="status">Obteniendo ubicación GPS…</Text>
               </>
             ) : (
               <>
-                <Text role="alert">{locationError}</Text>
-                <NButton
-                  onPress={() => setLocationAttempt((attempt) => attempt + 1)}
+                <MapPin
+                  size={24}
+                  className="text-warning"
+                />
+                <Text
+                  className="text-center font-poppins-semibold text-sm"
+                  role="alert"
                 >
-                  <Text>Reintentar ubicación</Text>
-                </NButton>
-                <NButton
-                  variant="outline"
-                  onPress={() => router.replace('/technical-visits')}
-                >
-                  <Text>Volver al listado</Text>
-                </NButton>
+                  {locationError}
+                </Text>
+                <Text className="text-center text-xs text-muted-foreground">
+                  Puedes reintentar o continuar para ingresar las coordenadas
+                  manualmente o registrar la visita sin GPS.
+                </Text>
+                <View className="w-full gap-2 pt-1">
+                  <NButton
+                    className="h-10 w-full"
+                    onPress={() => {
+                      setLocationDismissed(false);
+                      setLocationAttempt((attempt) => attempt + 1);
+                    }}
+                  >
+                    <Text>Reintentar ubicación</Text>
+                  </NButton>
+                  <NButton
+                    className="h-10 w-full"
+                    variant="secondary"
+                    onPress={() => setLocationDismissed(true)}
+                  >
+                    <Text>Continuar sin GPS</Text>
+                  </NButton>
+                  <NButton
+                    className="h-9 w-full"
+                    variant="ghost"
+                    onPress={() => router.replace('/technical-visits')}
+                  >
+                    <Text>Volver al listado</Text>
+                  </NButton>
+                </View>
               </>
             )}
           </View>
@@ -2026,30 +2068,66 @@ export default function TechnicalVisitDetailScreen() {
       <View className="gap-3 md:gap-4">
         <VisitSectionHeading
           title="Visita realizada"
-          subtitle="La ubicación se obtiene automáticamente al registrar. Completa las observaciones; la firma es opcional."
+          subtitle="La ubicación se captura automáticamente cuando hay GPS; si no está disponible, puedes ingresarla manualmente o dejarla vacía."
           icon={ClipboardCheck}
         />
+        {!latitude || !longitude ? (
+          <View className="flex-row items-center justify-between gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2">
+            <View className="min-w-0 flex-1 flex-row items-center gap-2">
+              <MapPin
+                size={15}
+                className="text-warning"
+              />
+              <Text className="flex-1 text-xs text-foreground">
+                Sin coordenadas GPS capturadas. Puedes reintentar o ingresarlas
+                manualmente.
+              </Text>
+            </View>
+            <NButton
+              size="sm"
+              variant="outline"
+              onPress={() => {
+                setLocationDismissed(false);
+                setLocationAttempt((attempt) => attempt + 1);
+              }}
+            >
+              <Text className="text-xs">Reintentar</Text>
+            </NButton>
+          </View>
+        ) : null}
         <View className="flex-row flex-wrap items-end gap-3 md:gap-4">
           <NText
             label="Latitud GPS"
-            decimal
             value={latitude}
-            editable={false}
-            clearable={false}
-            placeholder="Latitud"
+            onChange={(value) => {
+              const sanitized = value
+                .replace(/[^0-9.-]/g, '')
+                .replace(/(?!^)-/g, '');
+              setLatitude(sanitized);
+              markDraftDirty();
+            }}
+            editable={locationError !== null || !latitude}
+            clearable={locationError !== null}
+            placeholder="Ej. -5.1945"
             containerClassName="min-w-[140px] flex-1"
           />
           <NText
             label="Longitud GPS"
-            decimal
             value={longitude}
-            editable={false}
-            clearable={false}
-            placeholder="Longitud"
+            onChange={(value) => {
+              const sanitized = value
+                .replace(/[^0-9.-]/g, '')
+                .replace(/(?!^)-/g, '');
+              setLongitude(sanitized);
+              markDraftDirty();
+            }}
+            editable={locationError !== null || !longitude}
+            clearable={locationError !== null}
+            placeholder="Ej. -80.6328"
             containerClassName="min-w-[140px] flex-1"
           />
         </View>
-        <View className="gap-3 md:flex-row md:items-start md:gap-4">
+        <View className="gap-4 md:flex-row md:items-start">
           <NTextarea
             label="Observaciones generales"
             value={observation}
@@ -2059,9 +2137,9 @@ export default function TechnicalVisitDetailScreen() {
             }}
             placeholder="Describe los hallazgos del recorrido"
             rows={5}
-            containerClassName="min-w-0 flex-1"
+            containerClassName="min-w-0 md:flex-1"
           />
-          <View className="min-w-0 flex-1 gap-3">
+          <View className="min-w-0 gap-3 md:flex-1">
             <Text className="text-xs text-muted-foreground">
               Firma del productor (opcional)
             </Text>

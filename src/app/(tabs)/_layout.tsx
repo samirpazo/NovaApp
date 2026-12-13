@@ -8,15 +8,14 @@ import {
 import { Tabs } from 'expo-router';
 import {
   CircleUserRound,
-  GitCompareArrows,
-  Home,
+  ClipboardList,
   LayoutGrid,
   RefreshCw,
 } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { useWindowDimensions } from 'react-native';
 
-const icon = (Icon: typeof Home) =>
+const icon = (Icon: typeof ClipboardList) =>
   function TabIcon({ color, size }: { color: string; size: number }) {
     return (
       <Icon
@@ -70,21 +69,17 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
-        options={{ title: 'Inicio', tabBarIcon: icon(Home) }}
-      />
-      <Tabs.Screen
-        name="modules"
-        options={{ title: 'Módulos', tabBarIcon: icon(LayoutGrid) }}
+        name="technical-visits"
+        options={{ title: 'Visitas', tabBarIcon: icon(ClipboardList) }}
       />
       <Tabs.Screen
         name="sync"
         options={{
           title: 'Sincronizar',
-          tabBarBadge: badge(pendingChanges),
+          tabBarBadge: badge(pendingChanges + conflicts),
           tabBarBadgeStyle: {
-            backgroundColor: '#f59e0b',
-            color: '#18181b',
+            backgroundColor: conflicts > 0 ? '#ef4444' : '#f59e0b',
+            color: conflicts > 0 ? '#ffffff' : '#18181b',
             fontFamily: 'Poppins_600SemiBold',
             fontSize: 8,
           },
@@ -92,22 +87,20 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="conflicts"
-        options={{
-          title: 'Conflictos',
-          tabBarBadge: badge(conflicts),
-          tabBarBadgeStyle: {
-            backgroundColor: '#ef4444',
-            color: '#ffffff',
-            fontFamily: 'Poppins_600SemiBold',
-            fontSize: 8,
-          },
-          tabBarIcon: icon(GitCompareArrows),
-        }}
+        name="modules"
+        options={{ title: 'Módulos', tabBarIcon: icon(LayoutGrid) }}
       />
       <Tabs.Screen
         name="profile"
         options={{ title: 'Perfil', tabBarIcon: icon(CircleUserRound) }}
+      />
+      <Tabs.Screen
+        name="index"
+        options={{ href: null }}
+      />
+      <Tabs.Screen
+        name="conflicts"
+        options={{ href: null }}
       />
       <Tabs.Screen
         name="appearance"
@@ -119,10 +112,6 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="sync-details"
-        options={{ href: null }}
-      />
-      <Tabs.Screen
-        name="technical-visits"
         options={{ href: null }}
       />
       <Tabs.Screen
