@@ -13,7 +13,9 @@ import {
 } from '@react-navigation/native';
 import { PortalHost } from '@rn-primitives/portal';
 import { NToastHost } from '@/components/ui/toast';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
+import Head from 'expo-router/head';
+import { installationBranding } from '@/lib/installationBranding';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme, vars } from 'nativewind';
 import * as React from 'react';
@@ -32,6 +34,44 @@ import {
   resolveThemeMode,
   useAppearanceStore,
 } from '@/theme/appearance';
+
+const ROUTE_TITLES: Record<string, string> = {
+  '/login': 'Iniciar Sesión',
+  '/technical-visits': 'Visitas Técnicas',
+  '/technical-visit-detail': 'Detalle de Visita',
+  '/sync': 'Sincronizar',
+  '/modules': 'Módulos',
+  '/profile': 'Perfil',
+  '/appearance': 'Apariencia',
+  '/conflicts': 'Conflictos',
+  '/conflict-resolution': 'Resolver Conflictos',
+  '/sync-details': 'Detalle de Sincronización',
+};
+
+function WebDocumentTitle() {
+  const pathname = usePathname();
+  const pageTitle = ROUTE_TITLES[pathname] ?? null;
+  const fullTitle = pageTitle
+    ? `${pageTitle} | ${installationBranding.appName}`
+    : installationBranding.appName;
+
+  React.useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    document.title = fullTitle;
+    const frame = requestAnimationFrame(() => {
+      if (document.title !== fullTitle) {
+        document.title = fullTitle;
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [fullTitle]);
+
+  return (
+    <Head>
+      <title>{fullTitle}</title>
+    </Head>
+  );
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -120,6 +160,7 @@ export default function RootLayout() {
           }
         />
         <AuthGate>
+          <WebDocumentTitle />
           <Stack screenOptions={{ headerShown: false }} />
         </AuthGate>
         <PortalHost />
