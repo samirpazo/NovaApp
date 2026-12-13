@@ -56,7 +56,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "AvoPrime usa tu ubicaci\u00f3n para registrar d\u00f3nde realizas la visita t\u00e9cnica."
+          "locationWhenInUsePermission": "AvoPrime usa tu ubicación para registrar dónde realizas la visita técnica."
         }
       ]
     ],

@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const rootDir = resolve(__dirname, '..');
+
+const presetName = process.argv[2]?.trim().toLowerCase();
+const ALIASES = {
+  nova: 'nova',
+  avofruit: 'avofruit',
+  avoprime: 'avofruit',
+};
+
+const resolvedPreset = ALIASES[presetName];
+if (!resolvedPreset) {
+  console.error('Uso: node scripts/set-branding.mjs <nova|avofruit>');
+  process.exit(1);
+}
+
+const presetPath = join(rootDir, 'src/config/presets', `${resolvedPreset}.json`);
+const installationPath = join(rootDir, 'src/config/installation.json');
+const publicPresetDir = join(rootDir, 'src/config/public-presets', resolvedPreset);
+const publicDir = join(rootDir, 'public');
+const appJsonPath = join(rootDir, 'app.json');
+
+if (!existsSync(presetPath)) {
+  console.error(`No existe el preset: ${presetPath}`);
+  process.exit(1);
+}
+
+const preset = JSON.parse(readFileSync(presetPath, 'utf8'));
+writeFileSync(installationPath, JSON.stringify(preset, null, 2) + '\n', 'utf8');
+
+if (existsSync(publicPresetDir)) {
+  rmSync(publicDir, { recursive: true, force: true });
+  mkdirSync(publicDir, { recursive: true });
+  cpSync(publicPresetDir, publicDir, { recursive: true });
+}
+
+if (existsSync(appJsonPath)) {
+  const appJson = JSON.parse(readFileSync(appJsonPath, 'utf8'));
+  const expo = appJson.expo ?? {};
+  const slugBase = resolvedPreset === 'avofruit' ? 'avoprime-app' : 'nova-app';
+  const scheme = resolvedPreset === 'avofruit' ? 'avoprimeapp' : 'novaapp';
+
+  expo.name = preset.appName || preset.name;
+  expo.slug = slugBase;
+  expo.scheme = scheme;
+
+  if (expo.android?.adaptiveIcon) {
+    expo.android.adaptiveIcon.backgroundColor = preset.primaryColor;
+  }
+
+  if (Array.isArray(expo.plugins)) {
+    expo.plugins = expo.plugins.map((plugin) => {
+      if (Array.isArray(plugin) && plugin[0] === 'expo-splash-screen' && plugin[1]) {
+        return [
+          'expo-splash-screen',
+          { ...plugin[1], backgroundColor: preset.primaryColor },
+        ];
+      }
+      if (Array.isArray(plugin) && plugin[0] === 'expo-location' && plugin[1]) {
+        return [
+          'expo-location',
+          {
+            ...plugin[1],
+            locationWhenInUsePermission: `${preset.name} usa tu ubicación para registrar dónde realizas la visita técnica.`,
+          },
+        ];
+      }
+      return plugin;
+    });
+  }
+
+  appJson.expo = expo;
+  writeFileSync(appJsonPath, JSON.stringify(appJson, null, 2) + '\n', 'utf8');
+}
+
+console.log(`Branding aplicado: ${resolvedPreset} (${preset.appName})`);

@@ -16,7 +16,9 @@
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
     "test:e2e": "playwright test",
-    "generate:crud": "node generator/nova-app-gen.mjs"
+    "generate:crud": "node generator/nova-app-gen.mjs",
+    "branding:nova": "node scripts/set-branding.mjs nova",
+    "branding:avofruit": "node scripts/set-branding.mjs avofruit"
   },
   "dependencies": {
     "@expo-google-fonts/poppins": "^0.4.1",
