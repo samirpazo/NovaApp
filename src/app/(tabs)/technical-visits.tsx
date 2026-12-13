@@ -10,6 +10,7 @@ import { useAuthStore } from '@/auth/store';
 import { NCrud, type NCrudColumn, type NCrudRow } from '@/components/crud';
 import { NDate, NSelect, NSelectDefinition, NText } from '@/components/forms';
 import { Text } from '@/components/ui/text';
+import { toast } from '@/components/ui/toast';
 import { SYNC_RESOURCES } from '@/contracts/sync';
 import {
   getActiveDatabase,
@@ -452,6 +453,11 @@ export default function TechnicalVisitsScreen() {
     });
     setScheduleDraft(null);
     await refresh();
+    toast.success(
+      existing
+        ? 'Programación actualizada localmente'
+        : 'Programación guardada localmente',
+    );
     return true;
   };
   const removeSchedule = async (row: TechnicalVisitScheduleRow) => {
@@ -471,6 +477,7 @@ export default function TechnicalVisitsScreen() {
       else await schedule.markAsDeleted();
     });
     await refresh();
+    toast.success('Programación eliminada localmente');
   };
 
   const filteredRows = rows.filter((row) => {

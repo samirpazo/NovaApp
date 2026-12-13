@@ -21,6 +21,7 @@ import { NTextarea } from '@/components/forms/NTextarea';
 import { NDate } from '@/components/forms/NDate';
 import { NSignature } from '@/components/forms/NSignature';
 import { Text } from '@/components/ui/text';
+import { toast } from '@/components/ui/toast';
 import { NSwitch } from '@/components/forms/NSwitch';
 import { NSelect } from '@/components/forms/NSelect';
 import { Q } from '@nozbe/watermelondb';
@@ -1004,6 +1005,7 @@ export default function TechnicalVisitDetailScreen() {
     const validationError = validateTechnicalVisitSnapshot(next);
     if (validationError) {
       setSaveFeedback({ message: validationError, error: true });
+      toast.error(validationError);
       return;
     }
     setSaving(true);
@@ -1065,14 +1067,17 @@ export default function TechnicalVisitDetailScreen() {
       draftDirtyRef.current = false;
       setDraftDirty(false);
       saved = true;
+      toast.success('Visita guardada en este dispositivo');
     } catch (error) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'No se pudieron guardar los cambios.';
       setSaveFeedback({
-        message:
-          error instanceof Error
-            ? error.message
-            : 'No se pudieron guardar los cambios.',
+        message: errorMessage,
         error: true,
       });
+      toast.error(errorMessage);
     } finally {
       setSaving(false);
     }
@@ -1107,6 +1112,7 @@ export default function TechnicalVisitDetailScreen() {
     };
     setSnapshot(next);
     markDraftDirty();
+    toast.success('Firma lista · presiona Guardar cambios para confirmar');
     setSaveFeedback({
       message:
         'Firma lista. Se guardará junto con la visita al presionar Guardar cambios.',
@@ -1394,6 +1400,11 @@ export default function TechnicalVisitDetailScreen() {
 
     setSnapshot(nextSnapshot);
     markDraftDirty();
+    toast.success(
+      editingApplication
+        ? 'Aplicación actualizada en el borrador'
+        : 'Aplicación agregada al borrador',
+    );
     setApplicationModalVisible(false);
     setEditingApplication(null);
   };
@@ -1454,12 +1465,18 @@ export default function TechnicalVisitDetailScreen() {
       String(next.Visit.TviPerformedDate ?? ''),
     );
     if (validationError) {
+      toast.error(validationError);
       Alert.alert('Revisa la sección', validationError);
       return false;
     }
 
     setSnapshot(next);
     markDraftDirty();
+    toast.success(
+      matchedRow
+        ? 'Registro actualizado en el borrador'
+        : 'Registro agregado al borrador',
+    );
     return true;
   };
 

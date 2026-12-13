@@ -12,6 +12,7 @@ import {
   ThemeProvider,
 } from '@react-navigation/native';
 import { PortalHost } from '@rn-primitives/portal';
+import { NToastHost } from '@/components/ui/toast';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme, vars } from 'nativewind';
@@ -122,6 +123,7 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false }} />
         </AuthGate>
         <PortalHost />
+        <NToastHost />
       </ThemeProvider>
     </GestureHandlerRootView>
   );

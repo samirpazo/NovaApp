@@ -2,6 +2,7 @@ import { useAuthStore } from '@/auth';
 import { ProfileAvatar } from '@/components/account/profile-avatar';
 import { NButton } from '@/components/forms/NButton';
 import { Text } from '@/components/ui/text';
+import { toast } from '@/components/ui/toast';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { loadMyProfilePhoto } from '@/lib/person-photo';
 import { getLastPull, pullNova, useSyncState } from '@/sync';
@@ -138,7 +139,23 @@ export function AppHeader({ pendingChanges, sceneGutter }: AppHeaderProps) {
             size="icon"
             className="h-8 w-8"
             disabled={sync.Status === 'syncing'}
-            onPress={() => void pullNova().catch(() => undefined)}
+            onPress={() =>
+              void pullNova()
+                .then((result) =>
+                  toast.success(
+                    result.Uploaded > 0
+                      ? `Sincronizado · ${result.Uploaded} enviado${result.Uploaded === 1 ? '' : 's'}`
+                      : 'Datos sincronizados correctamente',
+                  ),
+                )
+                .catch((error) =>
+                  toast.error(
+                    error instanceof Error
+                      ? error.message
+                      : 'Error al sincronizar',
+                  ),
+                )
+            }
             accessibilityLabel={
               sync.Status === 'syncing' ? 'Sincronizando' : 'Sincronizar ahora'
             }

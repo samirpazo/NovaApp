@@ -2,6 +2,7 @@ import { NButton } from '@/components/forms/NButton';
 import { NSyncConnectionNotice } from '@/components/sync/sync-connection-notice';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { toast } from '@/components/ui/toast';
 import { formatters } from '@/lib/formatter';
 import { pullNova, useSyncState } from '@/sync';
 import { useSyncIndicators } from '@/sync/useSyncIndicators';
@@ -21,9 +22,18 @@ export default function SyncTab() {
 
   const synchronize = async () => {
     try {
-      await pullNova();
-    } catch {
-      // The normalized error is rendered from the synchronization store.
+      const result = await pullNova();
+      toast.success(
+        result.Uploaded > 0
+          ? `Sincronizado · ${result.Uploaded} enviado${result.Uploaded === 1 ? '' : 's'}, ${result.Downloaded} recibido${result.Downloaded === 1 ? '' : 's'}`
+          : 'Datos sincronizados correctamente',
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'No se pudo completar la sincronización',
+      );
     }
   };
 
