@@ -529,7 +529,7 @@ export function TechnicalVisitApplicationModal({
             keyboardShouldPersistTaps="handled"
           >
             {/* SECCIÓN 1: DATOS GENERALES */}
-            <View className="gap-4 rounded-xl border border-border/70 bg-card p-4">
+            <View className="gap-4">
               <View className="gap-1 border-b border-border/50 pb-3">
                 <Text className="text-sm font-poppins-semibold uppercase tracking-wider text-primary">
                   Datos generales
@@ -664,7 +664,7 @@ export function TechnicalVisitApplicationModal({
             </View>
 
             {/* SECCIÓN 2: DETALLE DE INSUMOS */}
-            <View className="gap-4 rounded-xl border border-border/70 bg-card p-4">
+            <View className="gap-4">
               <View className="flex-row items-center justify-between border-b border-border/50 pb-3">
                 <View className="flex-1 gap-1">
                   <Text className="text-sm font-poppins-semibold uppercase tracking-wider text-primary">

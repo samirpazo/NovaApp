@@ -93,5 +93,23 @@ export const databaseMigrations = schemaMigrations({
         unsafeExecuteSql('DROP TABLE IF EXISTS "RstTable";'),
       ],
     },
+    {
+      toVersion: 7,
+      steps: [
+        addColumns({
+          table: SYNC_RESOURCES.OagFruitFarm,
+          columns: [
+            { name: 'ZonDescription', type: 'string', isOptional: true },
+            { name: 'SzoDescription', type: 'string', isOptional: true },
+          ],
+        }),
+        addColumns({
+          table: SYNC_RESOURCES.OagPlotFarm,
+          columns: [
+            { name: 'ProducerName', type: 'string', isOptional: true },
+          ],
+        }),
+      ],
+    },
   ],
 });

@@ -2,7 +2,7 @@ import { assertLicenseWriteAllowed } from '@/licensing/service';
 import { Q } from '@nozbe/watermelondb';
 import { randomUUID } from 'expo-crypto';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Eye, UserCheck } from 'lucide-react-native';
+import { ClipboardEdit, Eye, UserCheck } from 'lucide-react-native';
 import * as React from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 
@@ -13,11 +13,14 @@ import { Text } from '@/components/ui/text';
 import { SYNC_RESOURCES } from '@/contracts/sync';
 import {
   getActiveDatabase,
+  GenDefinitionDetailModel,
+  OagCultiveModel,
   OagTechnicalVisitModel,
   OagTechnicalVisitScheduleModel,
   GenCampaignModel,
   OagFruitFarmModel,
   OagPlotFarmModel,
+  OagVarietyModel,
 } from '@/database';
 import { DateTime } from 'luxon';
 import { formatters } from '@/lib/formatter';
@@ -48,24 +51,38 @@ type ScheduleDraft = {
 };
 
 const columns: NCrudColumn<TechnicalVisitScheduleRow>[] = [
-  { key: 'TvsID', title: 'ID', width: 64, align: 'right' },
+  {
+    key: 'TvsID',
+    title: 'Código',
+    width: 86,
+    align: 'center',
+    format: (row) =>
+      row.TvsID > 0 ? (
+        <Text className="font-poppins-semibold text-xs text-foreground">
+          #{row.TvsID}
+        </Text>
+      ) : (
+        <Text className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-poppins-semibold text-muted-foreground">
+          Local
+        </Text>
+      ),
+  },
   {
     key: 'TvsScheduledDate',
     title: 'Fecha',
-    width: 120,
+    width: 112,
     format: (row) =>
       formatters.date(
         DateTime.fromISO(row.TvsScheduledDate, { setZone: true }),
       ),
   },
-  { key: 'ResponsibleName', title: 'Supervisor', width: 190, flex: 1 },
-  { key: 'ProducerName', title: 'Productor', width: 190, flex: 1 },
-  { key: 'FrfName', title: 'Fundo', width: 150, flex: 1 },
-  { key: 'PlfID', title: 'ID lote', width: 84, align: 'right' },
-  { key: 'PlfName', title: 'Lote', width: 150, flex: 1 },
+  { key: 'PlfName', title: 'Lote', width: 170, flex: 1 },
+  { key: 'FrfName', title: 'Fundo', width: 160, flex: 1 },
+  { key: 'ProducerName', title: 'Productor', width: 180, flex: 1 },
+  { key: 'CmpName', title: 'Campaña', width: 140, flex: 1 },
   {
     key: 'VisitStatus',
-    title: 'Estado visita',
+    title: 'Estado',
     width: 120,
     align: 'center',
     format: (row) => (
@@ -98,48 +115,79 @@ export default function TechnicalVisitsScreen() {
   const [campaigns, setCampaigns] = React.useState<GenCampaignModel[]>([]);
   const [plots, setPlots] = React.useState<OagPlotFarmModel[]>([]);
   const [farms, setFarms] = React.useState<OagFruitFarmModel[]>([]);
+  const [cultives, setCultives] = React.useState<OagCultiveModel[]>([]);
+  const [varieties, setVarieties] = React.useState<OagVarietyModel[]>([]);
+  const [cropTypes, setCropTypes] = React.useState<GenDefinitionDetailModel[]>(
+    [],
+  );
   const [scheduleDraft, setScheduleDraft] =
     React.useState<ScheduleDraft | null>(null);
   const [scheduleError, setScheduleError] = React.useState<string | null>(null);
 
   const refresh = React.useCallback(async () => {
     const personId = user?.PrsID ?? 0;
-    const [scheduleRows, visitRows, campaignRows, plotRows, farmRows] =
-      await Promise.all([
-        personId > 0
-          ? database
-              .get<OagTechnicalVisitScheduleModel>(
-                SYNC_RESOURCES.OagTechnicalVisitSchedule,
-              )
-              .query(
-                Q.where('SecStatus', true),
-                Q.where('TvsResponsiblePrsID', personId),
-                Q.sortBy('TvsID', Q.desc),
-              )
-              .fetch()
-          : Promise.resolve([]),
-        database
-          .get<OagTechnicalVisitModel>(SYNC_RESOURCES.OagTechnicalVisit)
-          .query(Q.where('SecStatus', true))
-          .fetch(),
-        database
-          .get<GenCampaignModel>(SYNC_RESOURCES.GenCampaign)
-          .query(Q.where('SecStatus', true), Q.sortBy('CmpName', Q.asc))
-          .fetch(),
-        database
-          .get<OagPlotFarmModel>(SYNC_RESOURCES.OagPlotFarm)
-          .query(Q.where('SecStatus', true), Q.sortBy('PlfName', Q.asc))
-          .fetch(),
-        database
-          .get<OagFruitFarmModel>(SYNC_RESOURCES.OagFruitFarm)
-          .query(Q.where('SecStatus', true))
-          .fetch(),
-      ]);
+    const [
+      scheduleRows,
+      visitRows,
+      campaignRows,
+      plotRows,
+      farmRows,
+      cultiveRows,
+      varietyRows,
+      cropTypeRows,
+    ] = await Promise.all([
+      personId > 0
+        ? database
+            .get<OagTechnicalVisitScheduleModel>(
+              SYNC_RESOURCES.OagTechnicalVisitSchedule,
+            )
+            .query(
+              Q.where('SecStatus', true),
+              Q.where('TvsResponsiblePrsID', personId),
+              Q.sortBy('TvsID', Q.desc),
+            )
+            .fetch()
+        : Promise.resolve([]),
+      database
+        .get<OagTechnicalVisitModel>(SYNC_RESOURCES.OagTechnicalVisit)
+        .query(Q.where('SecStatus', true))
+        .fetch(),
+      database
+        .get<GenCampaignModel>(SYNC_RESOURCES.GenCampaign)
+        .query(Q.where('SecStatus', true), Q.sortBy('CmpName', Q.asc))
+        .fetch(),
+      database
+        .get<OagPlotFarmModel>(SYNC_RESOURCES.OagPlotFarm)
+        .query(Q.where('SecStatus', true), Q.sortBy('PlfName', Q.asc))
+        .fetch(),
+      database
+        .get<OagFruitFarmModel>(SYNC_RESOURCES.OagFruitFarm)
+        .query(Q.where('SecStatus', true))
+        .fetch(),
+      database
+        .get<OagCultiveModel>(SYNC_RESOURCES.OagCultive)
+        .query(Q.where('SecStatus', true))
+        .fetch(),
+      database
+        .get<OagVarietyModel>(SYNC_RESOURCES.OagVariety)
+        .query(Q.where('SecStatus', true))
+        .fetch(),
+      database
+        .get<GenDefinitionDetailModel>(SYNC_RESOURCES.GenDefinitionDetail)
+        .query(
+          Q.where('SecStatus', true),
+          Q.where('DedCode', 'OAG_TYPE_CROP'),
+        )
+        .fetch(),
+    ]);
     setSchedules(scheduleRows);
     setVisits(visitRows);
     setCampaigns(campaignRows);
     setPlots(plotRows);
     setFarms(farmRows);
+    setCultives(cultiveRows);
+    setVarieties(varietyRows);
+    setCropTypes(cropTypeRows);
   }, [user?.PrsID]);
 
   useFocusEffect(
@@ -193,16 +241,20 @@ export default function TechnicalVisitsScreen() {
 
   const rows: TechnicalVisitScheduleRow[] = schedules.map((schedule) => {
     const visit = scheduledTechnicalVisit(schedule, visits);
+    const localPlot = plots.find((item) => item.PlfID === schedule.PlfID);
+    const localFarm = localPlot
+      ? farms.find((item) => item.FrfID === localPlot.FrfID)
+      : undefined;
     return {
       id: schedule.id,
       syncStatus: schedule.syncStatus,
       TvsID: schedule.TvsID,
       TvsScheduledDate: schedule.TvsScheduledDate,
       ResponsibleName: schedule.ResponsibleName,
-      ProducerName: schedule.ProducerName,
-      FrfName: schedule.FrfName,
+      ProducerName: schedule.ProducerName ?? localPlot?.ProducerName ?? null,
+      FrfName: schedule.FrfName ?? localFarm?.FrfName ?? null,
       PlfID: schedule.PlfID,
-      PlfName: schedule.PlfName,
+      PlfName: schedule.PlfName ?? localPlot?.PlfName ?? null,
       CmpName: schedule.CmpName,
       TvsObservation: schedule.TvsObservation,
       VisitStatus:
@@ -216,28 +268,49 @@ export default function TechnicalVisitsScreen() {
     ...columns,
     {
       key: 'id',
-      title: 'Visita técnica',
-      width: 110,
+      title: 'Acción',
+      width: 150,
       align: 'center',
       sortable: false,
       exportable: false,
-      format: (row) => (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Abrir visita de programación ${row.TvsID}: ${row.PlfName ?? 'lote'}`}
-          className="h-8 w-8 items-center justify-center rounded-md bg-secondary"
-          onPress={(event) => {
-            event.stopPropagation();
-            const schedule = schedules.find((item) => item.id === row.id);
-            if (schedule) void startVisit(schedule);
-          }}
-        >
-          <Eye
-            size={16}
-            className="text-secondary-foreground"
-          />
-        </Pressable>
-      ),
+      format: (row) => {
+        const registered = row.VisitStatus === 'Registrado';
+        return (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${registered ? 'Ver visita' : 'Registrar visita'} de ${row.PlfName ?? 'lote'}`}
+            className={`h-8 flex-row items-center justify-center gap-1.5 rounded-md px-3 ${
+              registered ? 'border border-border bg-secondary' : 'bg-primary'
+            }`}
+            onPress={(event) => {
+              event.stopPropagation();
+              const schedule = schedules.find((item) => item.id === row.id);
+              if (schedule) void startVisit(schedule);
+            }}
+          >
+            {registered ? (
+              <Eye
+                size={14}
+                className="text-secondary-foreground"
+              />
+            ) : (
+              <ClipboardEdit
+                size={14}
+                className="text-primary-foreground"
+              />
+            )}
+            <Text
+              className={`font-poppins-semibold text-[11px] ${
+                registered
+                  ? 'text-secondary-foreground'
+                  : 'text-primary-foreground'
+              }`}
+            >
+              {registered ? 'Ver visita' : 'Registrar visita'}
+            </Text>
+          </Pressable>
+        );
+      },
     },
   ];
 
@@ -307,6 +380,11 @@ export default function TechnicalVisitsScreen() {
     }
     const now = DateTime.utc().toISO() ?? '';
     const ownerId = user?.UsrID ?? 0;
+    const farm = farms.find((item) => item.FrfID === plot.FrfID) ?? null;
+    const variety = varieties.find((item) => item.VrtID === plot.VrtID) ?? null;
+    const cultive = cultives.find((item) => item.CltID === plot.CltID) ?? null;
+    const cropType =
+      cropTypes.find((item) => item.DedValue === plot.TypeCrop) ?? null;
     const existing = scheduleDraft.id
       ? (schedules.find((item) => item.id === scheduleDraft.id) ?? null)
       : null;
@@ -321,8 +399,14 @@ export default function TechnicalVisitsScreen() {
           record.TvsObservation = scheduleDraft.TvsObservation || null;
           record.TvsVisitType = scheduleDraft.TvsVisitType;
           record.PlfName = plot.PlfName;
-          record.FrfName =
-            farms.find((farm) => farm.FrfID === plot.FrfID)?.FrfName ?? null;
+          record.FrfName = farm?.FrfName ?? null;
+          record.FrfAddress = farm?.FrfAddress ?? null;
+          record.ZonDescription = farm?.ZonDescription ?? null;
+          record.SzoDescription = farm?.SzoDescription ?? null;
+          record.ProducerName = plot.ProducerName ?? null;
+          record.VrtDescription = variety?.VrtDescription ?? null;
+          record.CltDescription = cultive?.CltDescription ?? null;
+          record.TypeCropDescription = cropType?.DedDescription ?? null;
           record.CmpName = campaign.CmpName;
           record.ResponsibleName = user?.FullName ?? user?.UsrName ?? null;
           record.UpdateUserId = ownerId;
@@ -353,10 +437,15 @@ export default function TechnicalVisitsScreen() {
             record.TvsVisitType = scheduleDraft.TvsVisitType;
             record.TvsObservation = scheduleDraft.TvsObservation || null;
             record.PlfName = plot.PlfName;
-            record.FrfName =
-              farms.find((farm) => farm.FrfID === plot.FrfID)?.FrfName ?? null;
+            record.FrfName = farm?.FrfName ?? null;
+            record.FrfAddress = farm?.FrfAddress ?? null;
+            record.ZonDescription = farm?.ZonDescription ?? null;
+            record.SzoDescription = farm?.SzoDescription ?? null;
             record.CmpName = campaign.CmpName;
-            record.ProducerName = null;
+            record.ProducerName = plot.ProducerName ?? null;
+            record.VrtDescription = variety?.VrtDescription ?? null;
+            record.CltDescription = cultive?.CltDescription ?? null;
+            record.TypeCropDescription = cropType?.DedDescription ?? null;
             record.ResponsibleName = user?.FullName ?? user?.UsrName ?? null;
           });
       }
@@ -414,7 +503,7 @@ export default function TechnicalVisitsScreen() {
   return (
     <ScrollView
       className="flex-1"
-      contentContainerClassName="gap-3 py-3 pb-20"
+      contentContainerClassName="gap-3 py-3 pb-4"
     >
       {!scheduleDraft ? (
         <View className="gap-2">

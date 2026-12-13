@@ -153,13 +153,6 @@ export function AppHeader({ pendingChanges, sceneGutter }: AppHeaderProps) {
               style={sync.Status === 'syncing' ? { opacity: 0.55 } : undefined}
             />
           </NButton>
-          {pending ? (
-            <View className="absolute -right-1 -top-1 min-w-4 items-center rounded-full bg-warning px-1">
-              <Text className="text-[8px] leading-4 text-zinc-950">
-                {badge(pendingChanges)}
-              </Text>
-            </View>
-          ) : null}
         </View>
       </View>
     </SafeAreaView>

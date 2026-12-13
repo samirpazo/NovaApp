@@ -16,6 +16,8 @@ export class OagFruitFarmModel extends EntityBaseModel {
   @field('FrfID') FrfID: number;
   @text('FrfName') FrfName: string;
   @text('FrfAddress') FrfAddress: string;
+  @text('ZonDescription') ZonDescription: string | null;
+  @text('SzoDescription') SzoDescription: string | null;
 }
 export class OagPlotFarmModel extends EntityBaseModel {
   static table = SYNC_RESOURCES.OagPlotFarm;
@@ -27,6 +29,7 @@ export class OagPlotFarmModel extends EntityBaseModel {
   @field('VrtID') VrtID: number;
   @field('TypeCrop') TypeCrop: number;
   @field('PlfHectares') PlfHectares: number;
+  @text('ProducerName') ProducerName: string | null;
 }
 export class OagFruitFarmSupervisorModel extends EntityBaseModel {
   static table = SYNC_RESOURCES.OagFruitFarmSupervisor;

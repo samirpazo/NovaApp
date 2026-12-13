@@ -71,7 +71,7 @@ export function NSelect<TItem extends SelectItem = SelectItem>({
   containerClassName,
   portalHost,
 }: NSelectProps<TItem>) {
-  const preferences = useAppearanceStore((state) => state.preferences);
+  const preferences = useAppearanceStore((state) => state.preview);
   const systemColorScheme = useColorScheme();
   const themeMode = resolveThemeMode(preferences.Theme);
   const dark =
@@ -211,12 +211,16 @@ export function NSelect<TItem extends SelectItem = SelectItem>({
           >
             <RNRSelectValue
               placeholder={loading ? 'Cargando...' : placeholder}
-              className={cn(
-                'font-poppins text-xs',
-                !selectedItems.length
-                  ? 'text-muted-foreground'
-                  : 'text-foreground',
-              )}
+              className="font-poppins text-xs"
+              style={{
+                color: selectedItems.length
+                  ? dark
+                    ? '#f1f5f9'
+                    : '#18181b'
+                  : dark
+                    ? '#9aa4b2'
+                    : '#64748b',
+              }}
             />
           </SelectTrigger>
           <SelectContent portalHost={portalHost} className="w-full">
@@ -258,19 +262,27 @@ export function NSelect<TItem extends SelectItem = SelectItem>({
           >
             <Text
               numberOfLines={1}
-              className={cn(
-                'flex-1 text-xs truncate whitespace-nowrap',
-                !selectedItems.length && 'text-muted-foreground',
-              )}
-              style={Platform.select({
-                web: {
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  display: 'block',
-                  minWidth: 0,
-                } as any,
-              })}
+              className="flex-1 text-xs truncate whitespace-nowrap"
+              style={[
+                {
+                  color: selectedItems.length
+                    ? dark
+                      ? '#f1f5f9'
+                      : '#18181b'
+                    : dark
+                      ? '#9aa4b2'
+                      : '#64748b',
+                },
+                Platform.select({
+                  web: {
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    display: 'block',
+                    minWidth: 0,
+                  } as any,
+                }),
+              ]}
             >
               {loading ? 'Cargando...' : displayText}
             </Text>
@@ -285,110 +297,154 @@ export function NSelect<TItem extends SelectItem = SelectItem>({
               >
                 <X
                   size={14}
-                  className="text-muted-foreground"
+                  color={dark ? '#9aa4b2' : '#64748b'}
                 />
               </Pressable>
             ) : (
               <ChevronDown
                 size={15}
-                className="text-muted-foreground"
+                color={dark ? '#9aa4b2' : '#64748b'}
               />
             )}
           </Pressable>
 
           <Modal
             visible={open}
-            animationType="slide"
-            presentationStyle="fullScreen"
+            transparent
+            animationType="fade"
             onRequestClose={() => setOpen(false)}
           >
-            <SafeAreaView
-              className="flex-1"
-              style={{
-                backgroundColor: dark ? '#171717' : '#ffffff',
-                minHeight: '100%',
-                width: '100%',
-              }}
-            >
-              <View
-                className="flex-row items-center border-b px-4 py-3"
-                style={{ borderColor: dark ? '#383838' : '#e5e5e5' }}
-              >
-                <Text
-                  className={`flex-1 text-base font-semibold ${dark ? 'text-zinc-50' : 'text-zinc-900'}`}
-                >
-                  {label ?? 'Seleccionar'}
-                </Text>
-                <Pressable
-                  className="h-9 w-9 items-center justify-center"
-                  onPress={() => setOpen(false)}
-                  accessibilityLabel="Cerrar"
-                >
-                  <X
-                    size={20}
-                    color={dark ? '#fafafa' : '#171717'}
-                  />
-                </Pressable>
-              </View>
-              {searchable ? (
-                <View className="relative mx-4 my-3 justify-center">
-                  <Search
-                    size={18}
-                    className="absolute left-3 z-10 text-muted-foreground"
-                  />
-                  <Input
-                    value={search}
-                    onChangeText={setSearch}
-                    placeholder={searchPlaceholder}
-                    className="pl-10"
-                    autoFocus
-                    style={{
-                      color: dark ? '#fafafa' : '#171717',
-                      backgroundColor: dark ? '#090909' : '#ffffff',
-                    }}
-                  />
-                </View>
-              ) : null}
-              <FlatList
-                data={[...filteredItems]}
-                keyExtractor={(item, index) =>
-                  `${String(valueOf(item))}-${index}`
-                }
-                keyboardShouldPersistTaps="handled"
-                contentContainerClassName="px-4 py-2"
-                ListEmptyComponent={
-                  <Text
-                    className={`py-10 text-center ${dark ? 'text-zinc-400' : 'text-zinc-500'}`}
-                  >
-                    {noResultsText}
-                  </Text>
-                }
-                renderItem={({ item }) => {
-                  const selected = selectedValues.some(
-                    (entry) => String(entry) === String(valueOf(item)),
-                  );
-                  return (
-                    <Pressable
-                      onPress={() => select(item)}
-                      className="min-h-12 flex-row items-center border-b py-3"
-                      style={{ borderColor: dark ? '#383838' : '#e5e5e5' }}
-                    >
-                      <Text
-                        className={`flex-1 text-sm ${dark ? 'text-zinc-50' : 'text-zinc-900'}`}
-                      >
-                        {textOf(item)}
-                      </Text>
-                      {selected ? (
-                        <Check
-                          size={19}
-                          className="text-primary"
-                        />
-                      ) : null}
-                    </Pressable>
-                  );
-                }}
+            <View className="flex-1 justify-end bg-black/60 sm:items-center sm:justify-center sm:p-4">
+              <Pressable
+                className="absolute inset-0"
+                onPress={() => setOpen(false)}
+                accessibilityLabel="Cerrar selector"
               />
-            </SafeAreaView>
+              <SafeAreaView
+                className="max-h-[82%] w-full overflow-hidden rounded-t-2xl border sm:max-w-lg sm:rounded-2xl"
+                style={{
+                  backgroundColor: dark ? '#1a1d21' : '#ffffff',
+                  borderColor: dark ? '#2c313a' : '#dfe4ea',
+                }}
+              >
+                <View
+                  className="flex-row items-center border-b px-4 py-3.5"
+                  style={{ borderColor: dark ? '#2c313a' : '#e5e9f0' }}
+                >
+                  <Text
+                    className="flex-1 font-poppins-semibold text-sm"
+                    style={{ color: dark ? '#f1f5f9' : '#18181b' }}
+                  >
+                    {label ?? 'Seleccionar'}
+                  </Text>
+                  <Pressable
+                    className="h-8 w-8 items-center justify-center rounded-lg"
+                    style={{
+                      backgroundColor: dark ? '#252a32' : '#f1f5f9',
+                    }}
+                    onPress={() => setOpen(false)}
+                    accessibilityLabel="Cerrar"
+                  >
+                    <X
+                      size={16}
+                      color={dark ? '#e2e8f0' : '#334155'}
+                    />
+                  </Pressable>
+                </View>
+                {searchable ? (
+                  <View className="relative mx-4 my-3 justify-center">
+                    <Search
+                      size={16}
+                      color={dark ? '#9aa4b2' : '#64748b'}
+                      style={{ position: 'absolute', left: 12, zIndex: 10 }}
+                    />
+                    <Input
+                      value={search}
+                      onChangeText={setSearch}
+                      placeholder={searchPlaceholder}
+                      placeholderTextColor={dark ? '#8e98a6' : '#64748b'}
+                      className="h-10 rounded-xl pl-9 pr-3 text-xs"
+                      autoFocus
+                      style={{
+                        color: dark ? '#f1f5f9' : '#18181b',
+                        backgroundColor: dark ? '#111315' : '#f8fafc',
+                        borderColor: dark ? '#343b46' : '#cbd5e1',
+                      }}
+                    />
+                  </View>
+                ) : null}
+                <FlatList
+                  data={[...filteredItems]}
+                  keyExtractor={(item, index) =>
+                    `${String(valueOf(item))}-${index}`
+                  }
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={{
+                    paddingHorizontal: 12,
+                    paddingTop: searchable ? 2 : 10,
+                    paddingBottom: 20,
+                    gap: 6,
+                  }}
+                  ListEmptyComponent={
+                    <Text
+                      className="py-10 text-center text-xs"
+                      style={{ color: dark ? '#8e98a6' : '#64748b' }}
+                    >
+                      {noResultsText}
+                    </Text>
+                  }
+                  renderItem={({ item }) => {
+                    const selected = selectedValues.some(
+                      (entry) => String(entry) === String(valueOf(item)),
+                    );
+                    return (
+                      <Pressable
+                        onPress={() => select(item)}
+                        className="min-h-11 flex-row items-center gap-3 rounded-xl border px-3.5 py-2.5"
+                        style={{
+                          backgroundColor: selected
+                            ? dark
+                              ? 'rgba(31, 156, 84, 0.16)'
+                              : 'rgba(7, 62, 30, 0.08)'
+                            : dark
+                              ? '#14171a'
+                              : '#f8fafc',
+                          borderColor: selected
+                            ? dark
+                              ? 'rgba(31, 156, 84, 0.45)'
+                              : 'rgba(7, 62, 30, 0.3)'
+                            : dark
+                              ? '#262b33'
+                              : '#e2e8f0',
+                        }}
+                      >
+                        <Text
+                          className="flex-1 text-xs leading-5"
+                          style={{
+                            color: selected
+                              ? dark
+                                ? '#6ee7a8'
+                                : '#073E1E'
+                              : dark
+                                ? '#f1f5f9'
+                                : '#1e293b',
+                            fontWeight: selected ? '600' : '400',
+                          }}
+                        >
+                          {textOf(item)}
+                        </Text>
+                        {selected ? (
+                          <Check
+                            size={17}
+                            color={dark ? '#34d37a' : '#073E1E'}
+                          />
+                        ) : null}
+                      </Pressable>
+                    );
+                  }}
+                />
+              </SafeAreaView>
+            </View>
           </Modal>
         </>
       )}

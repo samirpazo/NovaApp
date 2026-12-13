@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
+  Pressable,
   ScrollView,
   View,
 } from 'react-native';
@@ -29,13 +30,16 @@ import {
   getActiveIdentityKey,
   GenDefinitionDetailModel,
   GenDefinitionModel,
+  OagCultiveModel,
   OagFarmSuppliesModel,
   OagFarmSuppliesTargetModel,
+  OagFruitFarmModel,
   OagObjectiveCultiveModel,
   OagObjectiveModel,
   OagPlotFarmModel,
   OagTechnicalVisitModel,
   OagTechnicalVisitScheduleModel,
+  OagVarietyModel,
   OagWaterSourceModel,
 } from '@/database';
 import { persistAccountFile } from '@/lib/account-files';
@@ -43,6 +47,8 @@ import { randomUUID } from 'expo-crypto';
 import { formatters } from '@/lib/formatter';
 import {
   Building2,
+  ChevronDown,
+  ChevronUp,
   ClipboardCheck,
   ClipboardList,
   MapPin,
@@ -465,6 +471,7 @@ export default function TechnicalVisitDetailScreen() {
   const [locationAttempt, setLocationAttempt] = React.useState(0);
   const [locationError, setLocationError] = React.useState<string | null>(null);
   const [locationDismissed, setLocationDismissed] = React.useState(false);
+  const [lotInfoOpen, setLotInfoOpen] = React.useState(false);
   const [locating, setLocating] = React.useState(false);
   const draftRef = React.useRef<TechnicalVisitSnapshot | null>(null);
   const [saving, setSaving] = React.useState(false);
@@ -694,28 +701,94 @@ export default function TechnicalVisitDetailScreen() {
     };
   }, [plotCropId, schedule?.PlfID]);
 
+  const [lotMeta, setLotMeta] = React.useState<{
+    PlfName?: string | null;
+    VrtDescription?: string | null;
+    CltDescription?: string | null;
+    TypeCropDescription?: string | null;
+    ProducerName?: string | null;
+    FrfName?: string | null;
+    FrfAddress?: string | null;
+    ZonDescription?: string | null;
+    SzoDescription?: string | null;
+    PlfHectares?: number | null;
+  }>({});
   React.useEffect(() => {
     let cancelled = false;
     const plotId = schedule?.PlfID;
     if (!plotId) {
       setPlotCropId(null);
       setPlotHectares(null);
+      setLotMeta({});
       return;
     }
     void database
       .get<OagPlotFarmModel>(SYNC_RESOURCES.OagPlotFarm)
       .query(Q.where('SecStatus', true), Q.where('PlfID', plotId))
       .fetch()
-      .then((plots) => {
+      .then(async (plots) => {
+        const plot = plots[0];
+        if (!plot) {
+          if (!cancelled) {
+            setPlotCropId(null);
+            setPlotHectares(null);
+            setLotMeta({});
+          }
+          return;
+        }
+        const [farms, cultives, varieties, cropTypes] = await Promise.all([
+          database
+            .get<OagFruitFarmModel>(SYNC_RESOURCES.OagFruitFarm)
+            .query(Q.where('SecStatus', true), Q.where('FrfID', plot.FrfID))
+            .fetch(),
+          plot.CltID
+            ? database
+                .get<OagCultiveModel>(SYNC_RESOURCES.OagCultive)
+                .query(Q.where('SecStatus', true), Q.where('CltID', plot.CltID))
+                .fetch()
+            : Promise.resolve([]),
+          plot.VrtID
+            ? database
+                .get<OagVarietyModel>(SYNC_RESOURCES.OagVariety)
+                .query(Q.where('SecStatus', true), Q.where('VrtID', plot.VrtID))
+                .fetch()
+            : Promise.resolve([]),
+          plot.TypeCrop
+            ? database
+                .get<GenDefinitionDetailModel>(
+                  SYNC_RESOURCES.GenDefinitionDetail,
+                )
+                .query(
+                  Q.where('SecStatus', true),
+                  Q.where('DedCode', 'OAG_TYPE_CROP'),
+                  Q.where('DedValue', plot.TypeCrop),
+                )
+                .fetch()
+            : Promise.resolve([]),
+        ]);
         if (!cancelled) {
-          setPlotCropId(plots[0]?.CltID ?? null);
-          setPlotHectares(plots[0]?.PlfHectares ?? null);
+          const farm = farms[0];
+          setPlotCropId(plot.CltID ?? null);
+          setPlotHectares(plot.PlfHectares ?? null);
+          setLotMeta({
+            PlfName: plot.PlfName,
+            VrtDescription: varieties[0]?.VrtDescription ?? null,
+            CltDescription: cultives[0]?.CltDescription ?? null,
+            TypeCropDescription: cropTypes[0]?.DedDescription ?? null,
+            ProducerName: plot.ProducerName ?? null,
+            FrfName: farm?.FrfName ?? null,
+            FrfAddress: farm?.FrfAddress ?? null,
+            ZonDescription: farm?.ZonDescription ?? null,
+            SzoDescription: farm?.SzoDescription ?? null,
+            PlfHectares: plot.PlfHectares ?? null,
+          });
         }
       })
       .catch(() => {
         if (!cancelled) {
           setPlotCropId(null);
           setPlotHectares(null);
+          setLotMeta({});
         }
       });
     return () => {
@@ -1775,11 +1848,26 @@ export default function TechnicalVisitDetailScreen() {
 
   const signatureUri = snapshot.PendingSignatureFile?.uri ?? signaturePreview;
 
+  const resolvedLot = {
+    PlfName: schedule?.PlfName ?? lotMeta.PlfName ?? null,
+    VrtDescription: schedule?.VrtDescription ?? lotMeta.VrtDescription ?? null,
+    CltDescription: schedule?.CltDescription ?? lotMeta.CltDescription ?? null,
+    TypeCropDescription:
+      schedule?.TypeCropDescription ?? lotMeta.TypeCropDescription ?? null,
+    ProducerName: schedule?.ProducerName ?? lotMeta.ProducerName ?? null,
+    FrfName: schedule?.FrfName ?? lotMeta.FrfName ?? null,
+    FrfAddress: schedule?.FrfAddress ?? lotMeta.FrfAddress ?? null,
+    ZonDescription: schedule?.ZonDescription ?? lotMeta.ZonDescription ?? null,
+    SzoDescription: schedule?.SzoDescription ?? lotMeta.SzoDescription ?? null,
+    PlfHectares: lotMeta.PlfHectares ?? plotHectares,
+  };
+
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerClassName="mx-auto w-full max-w-7xl gap-4 px-3 py-3 pb-24 md:gap-6 md:px-4 md:py-5 md:pb-28"
-    >
+    <View className="flex-1 bg-background">
+      <ScrollView
+        className="flex-1 bg-background"
+        contentContainerClassName="mx-auto w-full max-w-7xl gap-3.5 px-3 py-3 pb-8 md:gap-5 md:px-4 md:py-5"
+      >
       <Modal
         visible={locating || (locationError !== null && !locationDismissed)}
         transparent
@@ -1856,28 +1944,42 @@ export default function TechnicalVisitDetailScreen() {
             className="text-foreground"
           />
         </NButton>
-        <View className="flex-1">
-          <Text className="text-xl font-poppins-semibold">
-            Editar visita técnica
-            {schedule?.PlfName ? ` · ${schedule.PlfName}` : ''}
-          </Text>
-          <Text className="text-xs text-muted-foreground">
-            Programación #{model.TvsID} ·{' '}
-            {model.TviDocumentNumber
-              ? `Documento ${model.TviDocumentSeries ?? '1'}-${model.TviDocumentNumber}`
-              : 'Borrador local'}
+        <View className="min-w-0 flex-1">
+          <View className="flex-row flex-wrap items-center gap-2">
+            <Text
+              className="font-poppins-semibold text-lg text-foreground"
+              numberOfLines={1}
+            >
+              {resolvedLot.PlfName ?? 'Visita técnica'}
+            </Text>
+            <View className="rounded-full bg-primary/15 px-2.5 py-0.5">
+              <Text className="font-poppins-semibold text-[10px] text-primary">
+                {model.TviDocumentNumber
+                  ? `${model.TviDocumentSeries ?? 'VT'}-${model.TviDocumentNumber}`
+                  : 'Borrador offline'}
+              </Text>
+            </View>
+          </View>
+          <Text
+            className="text-xs text-muted-foreground"
+            numberOfLines={1}
+          >
+            {[
+              resolvedLot.FrfName,
+              schedule?.CmpName,
+              model.TvsID > 0 ? `Prog. #${model.TvsID}` : null,
+            ]
+              .filter(Boolean)
+              .join(' · ') || 'Registro de campo'}
           </Text>
         </View>
       </View>
-      <View className="gap-3 rounded-xl border border-border p-3 md:gap-4 md:p-5">
-        <VisitSectionHeading
-          title="Información del documento"
-          subtitle="Datos de identificación de la visita técnica"
-          icon={ClipboardList}
-        />
-        <View className="flex-row flex-wrap gap-3 md:gap-4">
+
+      {/* Fecha y resumen compacto de lote */}
+      <View className="gap-3 rounded-xl border border-border bg-card p-3.5 md:p-5">
+        <View className="flex-row flex-wrap items-end gap-3">
           <NDate
-            label="Fecha"
+            label="Fecha de visita"
             mode="date"
             value={date}
             onChange={(value) => {
@@ -1885,124 +1987,125 @@ export default function TechnicalVisitDetailScreen() {
               markDraftDirty();
             }}
             required
-            containerClassName="min-w-[180px] flex-1"
+            containerClassName="min-w-[160px] flex-1"
           />
-          <NSelect
-            label="Supervisor"
-            items={[
-              {
-                label: schedule?.ResponsibleName ?? '—',
-                value: schedule?.TvsResponsiblePrsID ?? 0,
-              },
-            ]}
-            itemText="label"
-            itemValue="value"
-            value={schedule?.TvsResponsiblePrsID ?? 0}
-            disabled
-            containerClassName="min-w-[180px] flex-1"
-          />
-          <NText
-            label="ID Prog."
-            value={model.TvsID}
-            editable={false}
-            clearable={false}
-            containerClassName="min-w-[100px] flex-1"
-          />
-          <NText
-            label="Serie"
-            value={String(snapshot.Visit.TviDocumentSeries ?? 'Al sincronizar')}
-            editable={false}
-            clearable={false}
-            containerClassName="min-w-[100px] flex-1"
-          />
-          <NText
-            label="Correlativo"
-            value={String(snapshot.Visit.TviDocumentNumber ?? 'Al sincronizar')}
-            editable={false}
-            clearable={false}
-            containerClassName="min-w-[100px] flex-1"
-          />
+          <View className="min-w-[160px] flex-1 rounded-lg border border-border/70 bg-muted/40 px-3 py-2">
+            <Text className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              Ingeniero de campo
+            </Text>
+            <Text
+              className="mt-0.5 font-poppins-semibold text-xs text-foreground"
+              numberOfLines={1}
+            >
+              {schedule?.ResponsibleName ?? '—'}
+            </Text>
+          </View>
         </View>
-      </View>
-      <View className="gap-3 md:gap-4">
-        <VisitSectionHeading
-          title="Información del lote"
-          icon={MapPin}
-        />
-        <View className="flex-row flex-wrap gap-3 md:gap-4">
-          <NText
-            label="ID lote"
-            value={schedule?.PlfID}
-            editable={false}
-            clearable={false}
-            containerClassName="min-w-[100px] flex-1"
-          />
-          <NSelect
-            label="Campaña"
-            items={[
-              {
-                label: schedule?.CmpName ?? '—',
-                value: schedule?.CmpID ?? 0,
-              },
-            ]}
-            itemText="label"
-            itemValue="value"
-            value={schedule?.CmpID ?? 0}
-            disabled
-            containerClassName="min-w-[180px] flex-1"
-          />
-        </View>
-        <View className="gap-4 rounded-xl border border-border p-3 md:flex-row md:gap-5 md:p-5">
-          <View className="min-w-0 flex-1 gap-3">
-            <LotHeading
-              title="Datos del lote"
-              icon={Sprout}
-            />
-            <LotValue
-              label="Nombre"
-              value={schedule?.PlfName}
-            />
-            <LotValue
-              label="Variedad"
-              value={schedule?.VrtDescription}
-            />
-            <LotValue
-              label="Tipo cultivo"
-              value={schedule?.TypeCropDescription ?? schedule?.CltDescription}
-            />
-          </View>
-          <View className="min-w-0 flex-1 gap-3">
-            <LotHeading
-              title="Productor y fundo"
-              icon={Building2}
-            />
-            <LotValue
-              label="Productor"
-              value={schedule?.ProducerName}
-            />
-            <LotValue
-              label="Fundo"
-              value={schedule?.FrfName}
-            />
-            <LotValue
-              label="Dirección"
-              value={schedule?.FrfAddress}
-            />
-          </View>
-          <View className="min-w-0 flex-1 gap-3">
-            <LotHeading
-              title="Ubicación"
-              icon={MapPinned}
-            />
-            <LotValue
-              label="Zona"
-              value={schedule?.ZonDescription}
-            />
-            <LotValue
-              label="Subzona"
-              value={schedule?.SzoDescription}
-            />
-          </View>
+
+        <View className="border-t border-border/60 pt-2">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: lotInfoOpen }}
+            onPress={() => setLotInfoOpen((current) => !current)}
+            className="flex-row items-center gap-2.5 rounded-lg px-1 py-1.5 active:bg-muted/50"
+          >
+            <View className="rounded-lg bg-primary/10 p-1.5">
+              <Sprout
+                size={15}
+                className="text-primary"
+              />
+            </View>
+            <View className="min-w-0 flex-1">
+              <Text className="font-poppins-semibold text-xs text-foreground">
+                Información del lote
+              </Text>
+              <Text
+                className="text-[11px] text-muted-foreground"
+                numberOfLines={1}
+              >
+                {[
+                  resolvedLot.CltDescription,
+                  resolvedLot.VrtDescription,
+                  resolvedLot.PlfHectares != null
+                    ? `${resolvedLot.PlfHectares} ha`
+                    : null,
+                  resolvedLot.ZonDescription,
+                ]
+                  .filter(Boolean)
+                  .join(' · ') || 'Ver detalles del lote y productor'}
+              </Text>
+            </View>
+            {lotInfoOpen ? (
+              <ChevronUp
+                size={16}
+                className="text-muted-foreground"
+              />
+            ) : (
+              <ChevronDown
+                size={16}
+                className="text-muted-foreground"
+              />
+            )}
+          </Pressable>
+          {lotInfoOpen ? (
+            <View className="mt-2.5 gap-3 border-t border-border/50 pt-3 md:flex-row md:gap-5">
+              <View className="min-w-0 flex-1 gap-2">
+                <LotHeading
+                  title="Lote y cultivo"
+                  icon={Sprout}
+                />
+                <LotValue
+                  label="Cultivo"
+                  value={resolvedLot.CltDescription}
+                />
+                <LotValue
+                  label="Variedad"
+                  value={resolvedLot.VrtDescription}
+                />
+                <LotValue
+                  label="Tipo cultivo"
+                  value={resolvedLot.TypeCropDescription}
+                />
+                {resolvedLot.PlfHectares != null ? (
+                  <LotValue
+                    label="Área"
+                    value={`${resolvedLot.PlfHectares} ha`}
+                  />
+                ) : null}
+              </View>
+              <View className="min-w-0 flex-1 gap-2">
+                <LotHeading
+                  title="Productor y ubicación"
+                  icon={Building2}
+                />
+                <LotValue
+                  label="Productor"
+                  value={resolvedLot.ProducerName}
+                />
+                <LotValue
+                  label="Fundo"
+                  value={resolvedLot.FrfName}
+                />
+                {resolvedLot.FrfAddress ? (
+                  <LotValue
+                    label="Dirección"
+                    value={resolvedLot.FrfAddress}
+                  />
+                ) : null}
+                {resolvedLot.ZonDescription || resolvedLot.SzoDescription ? (
+                  <LotValue
+                    label="Zona"
+                    value={[
+                      resolvedLot.ZonDescription,
+                      resolvedLot.SzoDescription,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  />
+                ) : null}
+              </View>
+            </View>
+          ) : null}
         </View>
       </View>
       <TechnicalVisitSections
@@ -2065,10 +2168,10 @@ export default function TechnicalVisitDetailScreen() {
           setEvidenceModalVisible(true);
         }}
       />
-      <View className="gap-3 md:gap-4">
+      <View className="gap-3 rounded-xl border border-border bg-card p-3.5 md:gap-4 md:p-5">
         <VisitSectionHeading
-          title="Visita realizada"
-          subtitle="La ubicación se captura automáticamente cuando hay GPS; si no está disponible, puedes ingresarla manualmente o dejarla vacía."
+          title="Cierre de visita"
+          subtitle="Ubicación GPS, observaciones generales y firma opcional del productor."
           icon={ClipboardCheck}
         />
         {!latitude || !longitude ? (
@@ -2167,27 +2270,6 @@ export default function TechnicalVisitDetailScreen() {
               hasSignature={Boolean(signatureUri || signatureFileId > 0)}
             />
           </View>
-        </View>
-        <View className="items-end border-t border-border pt-4">
-          <NButton
-            disabled={saving}
-            onPress={() => void save()}
-          >
-            <Save
-              size={16}
-              className="text-primary-foreground"
-            />
-            <Text>{saving ? 'Guardando…' : 'Guardar cambios'}</Text>
-          </NButton>
-          <Text
-            role={saveFeedback?.error ? 'alert' : undefined}
-            className={`mt-2 text-xs ${saveFeedback?.error ? 'text-destructive' : 'text-muted-foreground'}`}
-          >
-            {saveFeedback?.message ??
-              (draftDirty
-                ? 'Hay cambios sin guardar. Presiona Guardar cambios para conservar la visita.'
-                : 'Guardado en este dispositivo. Se envía al sincronizar.')}
-          </Text>
         </View>
       </View>
       <Modal
@@ -2536,7 +2618,43 @@ export default function TechnicalVisitDetailScreen() {
           void handleSaveEvidenceModal(payload);
         }}
       />
-    </ScrollView>
+      </ScrollView>
+      <View className="border-t border-border bg-card px-4 py-2.5 md:px-6">
+        <View className="mx-auto w-full max-w-7xl flex-row items-center justify-between gap-3">
+          <View className="min-w-0 flex-1">
+            <Text
+              role={saveFeedback?.error ? 'alert' : undefined}
+              className={`text-xs ${
+                saveFeedback?.error
+                  ? 'font-poppins-semibold text-destructive'
+                  : draftDirty
+                    ? 'font-poppins-semibold text-warning'
+                    : 'text-muted-foreground'
+              }`}
+              numberOfLines={2}
+            >
+              {saveFeedback?.message ??
+                (draftDirty
+                  ? 'Tienes cambios sin guardar'
+                  : 'Guardado localmente')}
+            </Text>
+          </View>
+          <NButton
+            className="h-9 px-4"
+            disabled={saving}
+            onPress={() => void save()}
+          >
+            <Save
+              size={15}
+              className="text-primary-foreground"
+            />
+            <Text className="text-xs font-poppins-semibold text-primary-foreground">
+              {saving ? 'Guardando…' : 'Guardar cambios'}
+            </Text>
+          </NButton>
+        </View>
+      </View>
+    </View>
   );
 }
 

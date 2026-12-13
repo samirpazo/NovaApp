@@ -892,8 +892,8 @@ export function TechnicalVisitRecommendationModal({
             </NButton>
           </View>
 
-          <ScrollView contentContainerClassName="gap-4 p-5">
-            <View className="gap-4 rounded-xl border border-border/60 bg-card/30 p-4">
+          <ScrollView contentContainerClassName="gap-4 p-4">
+            <View className="gap-4">
               <VisitSectionHeading
                 title="Objetivo e insumo"
                 subtitle="Elige el objetivo y después el producto que lo atiende, con la dosis y el orden de aplicación."

@@ -49,14 +49,14 @@ export default function TabLayout() {
           />
         ),
         sceneStyle: {
-          backgroundColor: dark ? '#121212' : '#fafafa',
+          backgroundColor: dark ? '#111315' : '#f4f6f8',
           paddingHorizontal: horizontalGutter,
         },
         tabBarActiveTintColor: activeTint,
-        tabBarInactiveTintColor: dark ? '#8e8e93' : '#71717a',
+        tabBarInactiveTintColor: dark ? '#8e98a6' : '#64748b',
         tabBarStyle: {
-          backgroundColor: dark ? '#18181b' : '#ffffff',
-          borderTopColor: dark ? '#27272a' : '#e4e4e7',
+          backgroundColor: dark ? '#1a1d21' : '#ffffff',
+          borderTopColor: dark ? '#2c313a' : '#dfe4ea',
           height: 60,
           paddingTop: 5,
           paddingBottom: 5,
@@ -116,7 +116,19 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="technical-visit-detail"
-        options={{ href: null }}
+        options={{
+          href: null,
+          header: () => (
+            <AppHeader
+              pendingChanges={pendingChanges}
+              sceneGutter={0}
+            />
+          ),
+          sceneStyle: {
+            backgroundColor: dark ? '#111315' : '#f4f6f8',
+            paddingHorizontal: 0,
+          },
+        }}
       />
     </Tabs>
   );

@@ -2,10 +2,17 @@ import { z } from 'zod';
 import { EntityBaseContractSchema } from '@/contracts/entities/EntityBaseContract';
 
 const base = EntityBaseContractSchema;
-export const OagFruitFarmSchema = base.extend({ FrfID: z.number().int(), FrfName: z.string(), FrfAddress: z.string() });
+export const OagFruitFarmSchema = base.extend({
+  FrfID: z.number().int(),
+  FrfName: z.string(),
+  FrfAddress: z.string(),
+  ZonDescription: z.string().nullish(),
+  SzoDescription: z.string().nullish(),
+});
 export const OagPlotFarmSchema = base.extend({
   PlfID: z.number().int(), FrfID: z.number().int(), PlfCode: z.string(), PlfName: z.string(),
   CltID: z.number().int(), VrtID: z.number().int(), TypeCrop: z.number().int(), PlfHectares: z.number(),
+  ProducerName: z.string().nullish(),
 });
 export const OagFruitFarmSupervisorSchema = base.extend({
   FfsID: z.number().int(), FrfID: z.number().int(), SpvID: z.number().int(),

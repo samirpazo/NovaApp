@@ -1,6 +1,8 @@
 import { Image } from 'expo-image';
 import { DateTime } from 'luxon';
 import {
+  ChevronDown,
+  ChevronUp,
   ClipboardCheck,
   ClipboardList,
   FlaskConical,
@@ -16,7 +18,7 @@ import {
 } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import * as React from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import { NButton } from '@/components/forms/NButton';
 import { NSelect } from '@/components/forms/NSelect';
@@ -394,11 +396,11 @@ function ResponsiveTable({
         ))}
       </View>
 
-      <View className="gap-2 md:hidden">
+      <View className="gap-2.5 md:hidden">
         {rows.map((row, index) => (
           <View
             key={rowKey(row) || String(index)}
-            className="gap-2 rounded-lg border border-border bg-card p-3"
+            className="gap-2 rounded-lg bg-muted/40 p-3"
           >
             <View className="gap-1.5">
               {columns.map((column, colIndex) => (
@@ -514,6 +516,113 @@ function FollowUpEditorRow({
           }}
         />
       </View>
+    </View>
+  );
+}
+
+function SectionGroupDivider({
+  label,
+  subtitle,
+}: {
+  label: string;
+  subtitle?: string;
+}) {
+  return (
+    <View className="mt-2 gap-0.5 px-1">
+      <View className="flex-row items-center gap-2.5">
+        <Text className="font-poppins-bold text-[11px] uppercase tracking-[1.5px] text-primary">
+          {label}
+        </Text>
+        <View className="h-px flex-1 bg-border/80" />
+      </View>
+      {subtitle ? (
+        <Text className="text-[11px] text-muted-foreground">{subtitle}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+function CollapsibleSection({
+  title,
+  subtitle,
+  icon: Icon,
+  count,
+  defaultOpen = false,
+  action,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  icon: LucideIcon;
+  count?: number;
+  defaultOpen?: boolean;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = React.useState(defaultOpen);
+  return (
+    <View className="overflow-hidden rounded-xl border border-border bg-card">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((current) => !current)}
+        className="flex-row items-center gap-2.5 px-3 py-3 active:bg-muted/50"
+      >
+        <View className="rounded-lg bg-primary/10 p-2">
+          <Icon
+            size={16}
+            className="text-primary"
+          />
+        </View>
+        <View className="min-w-0 flex-1">
+          <Text
+            className="font-poppins-semibold text-sm text-foreground"
+            numberOfLines={1}
+          >
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text
+              className="text-[11px] text-muted-foreground"
+              numberOfLines={1}
+            >
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
+        {typeof count === 'number' ? (
+          <View
+            className={`min-w-[24px] items-center justify-center rounded-full px-2 py-0.5 ${
+              count > 0 ? 'bg-primary/15' : 'bg-muted'
+            }`}
+          >
+            <Text
+              className={`font-poppins-semibold text-[11px] ${
+                count > 0 ? 'text-primary' : 'text-muted-foreground'
+              }`}
+            >
+              {count}
+            </Text>
+          </View>
+        ) : null}
+        {open ? (
+          <ChevronUp
+            size={16}
+            className="text-muted-foreground"
+          />
+        ) : (
+          <ChevronDown
+            size={16}
+            className="text-muted-foreground"
+          />
+        )}
+      </Pressable>
+      {open ? (
+        <View className="gap-3 border-t border-border/60 p-3">
+          {action ? <View className="items-end">{action}</View> : null}
+          {children}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -984,20 +1093,25 @@ export function TechnicalVisitSections({
     options.OAG_RECOMMENDATION_FOLLOW_UP_STATUS ?? [];
 
   return (
-    <View className="gap-4 md:gap-5">
+    <View className="gap-3 md:gap-4">
+      <SectionGroupDivider
+        label="Registro en campo"
+        subtitle="Aplicaciones ejecutadas, fenología y evaluación del lote"
+      />
+
       {/* 1. Aplicaciones */}
-      <View className="gap-3">
-        <VisitSectionHeading
-          title="Aplicaciones"
-          subtitle="Productos, dosis y modo de aplicación registrados en la visita."
-          icon={FlaskConical}
-          action={
-            <AddButton
-              label="Agregar aplicación"
-              onPress={() => onAdd('Applications')}
-            />
-          }
-        />
+      <CollapsibleSection
+        title="Aplicaciones"
+        subtitle="Productos, dosis y modo de aplicación"
+        icon={FlaskConical}
+        count={applications.length}
+        action={
+          <AddButton
+            label="Agregar aplicación"
+            onPress={() => onAdd('Applications')}
+          />
+        }
+      >
         <ResponsiveTable
           columns={applicationSummaryColumns}
           rows={applications}
@@ -1014,25 +1128,28 @@ export function TechnicalVisitSections({
           editLabel="Editar aplicación"
           removeLabel="Eliminar aplicación"
         />
-      </View>
+      </CollapsibleSection>
 
-      {/* 2. Estado fenológico & Evaluación agronómica */}
-      <View className="gap-4 md:flex-row md:items-start md:gap-5">
-        <View className="gap-3 md:w-1/3">
-          <VisitSectionHeading
-            title="Estado fenológico"
+      {/* 2a. Estado fenológico */}
+      <CollapsibleSection
+        title="Estado fenológico"
+        subtitle="Porcentaje observado por etapa"
+        icon={Leaf}
+        count={
+          phenology.filter((item) => (numberValue(item.TvpPercentage) ?? 0) > 0)
+            .length
+        }
+      >
+        {stages.length === 0 ? (
+          <EmptyState
+            title="Sin etapas disponibles"
+            subtitle="Descarga las definiciones para registrar la fenología."
             icon={Leaf}
           />
-          {stages.length === 0 ? (
-            <EmptyState
-              title="Sin etapas disponibles"
-              subtitle="Descarga las definiciones para registrar la fenología."
-              icon={Leaf}
-            />
-          ) : (
-            <>
-              <View className="gap-2">
-                {stages.map((stage) => {
+        ) : (
+          <>
+            <View className="gap-2">
+              {stages.map((stage) => {
                   const row = phenology.find(
                     (item) => numberValue(item.TphStage) === stage.value,
                   );
@@ -1085,49 +1202,51 @@ export function TechnicalVisitSections({
                   />
                 </View>
               </View>
-            </>
-          )}
-        </View>
+          </>
+        )}
+      </CollapsibleSection>
 
-        <View className="min-w-0 gap-3 md:flex-1">
-          <VisitSectionHeading
-            title="Evaluación agronómica"
-            icon={ShieldAlert}
-            action={
-              <View className="flex-row items-center gap-2">
-                {editingDiagnosis ? (
-                  <NButton
-                    variant="outline"
-                    className="h-8 px-3"
-                    onPress={resetDiagnosis}
-                  >
-                    <X
-                      size={14}
-                      className="text-foreground"
-                    />
-                    <Text>Cancelar</Text>
-                  </NButton>
-                ) : null}
-                <NButton
-                  className="h-8 px-3"
-                  onPress={handleSaveDiagnosis}
-                >
-                  {editingDiagnosis ? (
-                    <Save
-                      size={14}
-                      className="text-primary-foreground"
-                    />
-                  ) : (
-                    <Plus
-                      size={14}
-                      className="text-primary-foreground"
-                    />
-                  )}
+      {/* 2b. Evaluación agronómica */}
+      <CollapsibleSection
+        title="Evaluación agronómica"
+        subtitle="Plagas, enfermedades y diagnósticos"
+        icon={ShieldAlert}
+        count={diagnoses.length}
+        action={
+          <View className="flex-row items-center gap-2">
+            {editingDiagnosis ? (
+              <NButton
+                variant="outline"
+                className="h-8 px-3"
+                onPress={resetDiagnosis}
+              >
+                <X
+                  size={14}
+                  className="text-foreground"
+                />
+                <Text>Cancelar</Text>
+              </NButton>
+            ) : null}
+            <NButton
+              className="h-8 px-3"
+              onPress={handleSaveDiagnosis}
+            >
+              {editingDiagnosis ? (
+                <Save
+                  size={14}
+                  className="text-primary-foreground"
+                />
+              ) : (
+                <Plus
+                  size={14}
+                  className="text-primary-foreground"
+                />
+              )}
                   <Text>{editingDiagnosis ? 'Actualizar' : 'Agregar'}</Text>
                 </NButton>
               </View>
             }
-          />
+          >
 
           {/* Inline form matching nova-web TechnicalVisitAssessments */}
           <View className="flex-col gap-3 md:flex-row md:items-start">
@@ -1213,21 +1332,21 @@ export function TechnicalVisitSections({
             editLabel="Editar evaluación fitosanitaria"
             removeLabel="Eliminar evaluación fitosanitaria"
           />
-        </View>
-      </View>
+      </CollapsibleSection>
 
       {/* 3. Actividades culturales realizadas */}
-      <View className="gap-3">
-        <VisitSectionHeading
-          title="Actividades culturales realizadas"
-          icon={ClipboardList}
-          action={
-            <AddButton
-              label="Agregar actividad"
-              onPress={() => onAdd('Activities')}
-            />
-          }
-        />
+      <CollapsibleSection
+        title="Actividades culturales realizadas"
+        subtitle="Labores ejecutadas en el lote"
+        icon={ClipboardList}
+        count={activities.length}
+        action={
+          <AddButton
+            label="Agregar actividad"
+            onPress={() => onAdd('Activities')}
+          />
+        }
+      >
         <ResponsiveTable
           columns={activityColumns}
           rows={activities}
@@ -1243,14 +1362,17 @@ export function TechnicalVisitSections({
           editLabel="Editar actividad realizada"
           removeLabel="Eliminar actividad realizada"
         />
-      </View>
+      </CollapsibleSection>
 
       {/* 4. Evaluación de instalaciones */}
-      <View className="gap-3">
-        <VisitSectionHeading
-          title="Evaluación de instalaciones"
-          icon={ClipboardCheck}
-        />
+      <CollapsibleSection
+        title="Evaluación de instalaciones"
+        subtitle="Infraestructura y condiciones del fundo"
+        icon={ClipboardCheck}
+        count={
+          installations.filter((item) => Boolean(item.TinState)).length
+        }
+      >
         {installationOptions.length === 0 ? (
           <EmptyState
             title="Sin instalaciones disponibles"
@@ -1304,38 +1426,26 @@ export function TechnicalVisitSections({
             })}
           </View>
         )}
-      </View>
+      </CollapsibleSection>
 
       {/* 5. Recomendaciones */}
-      <View className="gap-3">
-        <VisitSectionHeading
-          title="Recomendaciones"
-          icon={ClipboardList}
-        />
-        <View className="flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
-          <View className="min-w-0 flex-row items-center gap-2.5 border-b border-border/40 pb-2">
-            <View className="rounded-lg bg-primary/10 p-2">
-              <FlaskConical
-                size={16}
-                className="text-primary"
-              />
-            </View>
-            <View className="min-w-0">
-              <Text className="text-base font-poppins text-foreground/90">
-                Aplicaciones
-              </Text>
-              <Text className="text-xs text-muted-foreground">
-                Insumos, dosis y objetivos recomendados al productor.
-              </Text>
-            </View>
-          </View>
-          <View className="self-end md:self-auto">
-            <AddButton
-              label="Agregar recomendación"
-              onPress={() => onAdd('Recommendations')}
-            />
-          </View>
-        </View>
+      <SectionGroupDivider
+        label="Recomendaciones al productor"
+        subtitle="Indicaciones nuevas y seguimiento de visitas anteriores"
+      />
+
+      <CollapsibleSection
+        title="Aplicaciones recomendadas"
+        subtitle="Insumos, dosis y objetivos recomendados"
+        icon={FlaskConical}
+        count={recommendations.length}
+        action={
+          <AddButton
+            label="Agregar recomendación"
+            onPress={() => onAdd('Recommendations')}
+          />
+        }
+      >
         <ResponsiveTable
           columns={recommendationColumns}
           rows={recommendations}
@@ -1352,14 +1462,15 @@ export function TechnicalVisitSections({
           editLabel="Editar recomendación"
           removeLabel="Eliminar recomendación"
         />
-      </View>
+      </CollapsibleSection>
 
       {/* 6. Seguimiento de recomendaciones anteriores */}
-      <View className="gap-2.5">
-        <VisitSectionHeading
-          title="Seguimiento de recomendaciones anteriores"
-          icon={ClipboardList}
-        />
+      <CollapsibleSection
+        title="Seguimiento de recomendaciones"
+        subtitle="Revisión de recomendaciones de visitas anteriores"
+        icon={ClipboardList}
+        count={previousRecommendations.length}
+      >
         {previousRecommendations.length === 0 ? (
           <View className="rounded-lg border border-dashed border-border/60 px-4 py-3.5">
             <Text className="text-center text-xs text-muted-foreground">
@@ -1397,21 +1508,21 @@ export function TechnicalVisitSections({
             );
           })
         )}
-      </View>
+      </CollapsibleSection>
 
       {/* 7. Actividades culturales sugeridas */}
-      <View className="gap-3">
-        <VisitSectionHeading
-          title="Actividades culturales"
-          subtitle="Registra las labores sugeridas al productor para revisarlas en la próxima visita."
-          icon={Sprout}
-          action={
-            <AddButton
-              label="Agregar actividad"
-              onPress={() => onAdd('CulturalActivities')}
-            />
-          }
-        />
+      <CollapsibleSection
+        title="Actividades culturales sugeridas"
+        subtitle="Labores sugeridas para la próxima visita"
+        icon={Sprout}
+        count={culturalActivities.length}
+        action={
+          <AddButton
+            label="Agregar actividad"
+            onPress={() => onAdd('CulturalActivities')}
+          />
+        }
+      >
         <ResponsiveTable
           columns={culturalColumns}
           rows={culturalActivities}
@@ -1427,14 +1538,15 @@ export function TechnicalVisitSections({
           editLabel="Editar actividad cultural"
           removeLabel="Eliminar actividad cultural"
         />
-      </View>
+      </CollapsibleSection>
 
       {/* 8. Seguimiento de actividades anteriores */}
-      <View className="gap-2.5">
-        <VisitSectionHeading
-          title="Seguimiento de actividades anteriores"
-          icon={Sprout}
-        />
+      <CollapsibleSection
+        title="Seguimiento de actividades anteriores"
+        subtitle="Revisión de labores de visitas previas"
+        icon={Sprout}
+        count={previousCulturalActivities.length}
+      >
         {previousCulturalActivities.length === 0 ? (
           <View className="rounded-lg border border-dashed border-border/60 px-4 py-3.5">
             <Text className="text-center text-xs text-muted-foreground">
@@ -1482,21 +1594,26 @@ export function TechnicalVisitSections({
             );
           })
         )}
-      </View>
+      </CollapsibleSection>
 
       {/* 9. Evidencias */}
-      <View className="gap-3">
-        <VisitSectionHeading
-          title="Evidencias"
-          subtitle="Fotos y documentos que respaldan la visita"
-          icon={ClipboardCheck}
-          action={
-            <AddButton
-              label="Agregar evidencia"
-              onPress={onEvidence}
-            />
-          }
-        />
+      <SectionGroupDivider
+        label="Respaldo y cierre"
+        subtitle="Evidencias fotográficas, GPS y firma del productor"
+      />
+
+      <CollapsibleSection
+        title="Evidencias"
+        subtitle="Fotos y documentos de respaldo"
+        icon={ClipboardCheck}
+        count={evidences.length}
+        action={
+          <AddButton
+            label="Agregar evidencia"
+            onPress={onEvidence}
+          />
+        }
+      >
         <ResponsiveTable
           columns={evidenceColumns}
           rows={evidences}
@@ -1513,7 +1630,7 @@ export function TechnicalVisitSections({
           editLabel="Editar evidencia"
           removeLabel="Eliminar evidencia"
         />
-      </View>
+      </CollapsibleSection>
     </View>
   );
 }

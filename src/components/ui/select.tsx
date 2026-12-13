@@ -23,6 +23,7 @@ const SelectGroup = SelectPrimitive.Group;
 function SelectValue({
   ref,
   className,
+  style,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Value> & {
   className?: string;
@@ -36,17 +37,20 @@ function SelectValue({
         !value && 'text-muted-foreground',
         className,
       )}
-      style={Platform.select({
-        web: {
-          textAlign: 'left',
-          flex: 1,
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          display: 'block',
-          minWidth: 0,
-        } as any,
-      })}
+      style={[
+        Platform.select({
+          web: {
+            textAlign: 'left',
+            flex: 1,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            display: 'block',
+            minWidth: 0,
+          } as any,
+        }),
+        style,
+      ]}
       {...props}
     />
   );
