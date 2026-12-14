@@ -19,7 +19,7 @@ import {
   UserRound,
 } from 'lucide-react-native';
 import * as React from 'react';
-import { Alert, Platform, ScrollView, View } from 'react-native';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 interface AccountRowProps {
@@ -57,6 +57,8 @@ export default function ProfileTab() {
   const displayName = user?.FullName || user?.UsrName || 'Usuario';
   const qrValue = `nova:user:${user?.UsrID ?? 0}`;
   const [photo, setPhoto] = React.useState<string | null>(null);
+  const [confirmVisible, setConfirmVisible] = React.useState(false);
+  const [isSigningOut, setIsSigningOut] = React.useState(false);
   const location = [user?.PaiName, user?.PrvName, user?.DtrName, user?.DptName]
     .filter((value): value is string => !!value && value.trim().length > 0)
     .join(' · ');
@@ -72,23 +74,19 @@ export default function ProfileTab() {
   }, [user?.UsrID]);
 
   const logout = async () => {
-    await signOut();
-    router.replace('/login');
+    if (isSigningOut) return;
+    setIsSigningOut(true);
+    try {
+      await signOut();
+      setConfirmVisible(false);
+      router.replace('/login');
+    } finally {
+      setIsSigningOut(false);
+    }
   };
 
   const confirmLogout = () => {
-    if (Platform.OS === 'web') {
-      if (globalThis.confirm('¿Cerrar la sesión actual?')) void logout();
-      return;
-    }
-    Alert.alert('Cerrar sesión', '¿Cerrar la sesión actual?', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Cerrar sesión',
-        style: 'destructive',
-        onPress: () => void logout(),
-      },
-    ]);
+    setConfirmVisible(true);
   };
 
   return (
@@ -220,6 +218,7 @@ export default function ProfileTab() {
         className="h-10"
         variant="ghost"
         onPress={confirmLogout}
+        disabled={isSigningOut}
       >
         <LogOut
           size={16}
@@ -227,6 +226,61 @@ export default function ProfileTab() {
         />
         <Text className="text-destructive">Cerrar sesión</Text>
       </NButton>
+
+      <Modal
+        visible={confirmVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!isSigningOut) setConfirmVisible(false);
+        }}
+      >
+        <Pressable
+          className="flex-1 items-center justify-center bg-black/60 px-6"
+          onPress={() => {
+            if (!isSigningOut) setConfirmVisible(false);
+          }}
+        >
+          <Pressable
+            onPress={(event) => event.stopPropagation()}
+            className="w-full max-w-sm"
+          >
+            <Card className="gap-4 p-5">
+              <View className="gap-1.5">
+                <Text className="font-poppins-semibold text-base">
+                  Cerrar sesión
+                </Text>
+                <Text
+                  variant="caption"
+                  className="leading-5"
+                >
+                  ¿Deseas cerrar la sesión actual en este dispositivo?
+                </Text>
+              </View>
+              <View className="flex-row justify-end gap-2">
+                <NButton
+                  variant="outline"
+                  className="h-9 px-3.5"
+                  disabled={isSigningOut}
+                  onPress={() => setConfirmVisible(false)}
+                >
+                  <Text>Cancelar</Text>
+                </NButton>
+                <NButton
+                  variant="destructive"
+                  className="h-9 px-3.5"
+                  disabled={isSigningOut}
+                  onPress={() => void logout()}
+                >
+                  <Text className="text-destructive-foreground">
+                    {isSigningOut ? 'Cerrando...' : 'Cerrar sesión'}
+                  </Text>
+                </NButton>
+              </View>
+            </Card>
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       <View className="items-center gap-0.5 pt-2 opacity-60">
         <Text className="font-poppins-semibold text-[10px] tracking-[0.5px] text-muted-foreground">

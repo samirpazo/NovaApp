@@ -446,6 +446,7 @@ export async function logoutSession(): Promise<void> {
     await api.post(
       '/Token/Logout',
       deviceToken ? { DeviceToken: deviceToken } : {},
+      { timeout: 4000 },
     );
   } catch {
     // Local logout must still complete while offline or after token expiration.
@@ -457,6 +458,7 @@ export async function logoutSession(): Promise<void> {
         await api.post(
           '/Token/DeviceToken/Revoke',
           deviceToken ? { DeviceToken: deviceToken } : {},
+          { timeout: 4000 },
         );
       } catch {
         // The local session is cleared regardless.
