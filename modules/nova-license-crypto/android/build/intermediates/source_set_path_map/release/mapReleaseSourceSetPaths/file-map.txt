@@ -1,0 +1,7 @@
+expo.modules.novalicensecrypto.nova-license-crypto-pngs-0 /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/build/generated/res/pngs/release
+expo.modules.novalicensecrypto.nova-license-crypto-resValues-1 /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/build/generated/res/resValues/release
+expo.modules.novalicensecrypto.nova-license-crypto-mergeReleaseResources-2 /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
+expo.modules.novalicensecrypto.nova-license-crypto-mergeReleaseResources-3 /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
+expo.modules.novalicensecrypto.nova-license-crypto-release-4 /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/build/intermediates/merged_res/release/mergeReleaseResources
+expo.modules.novalicensecrypto.nova-license-crypto-main-5 /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/src/main/res
+expo.modules.novalicensecrypto.nova-license-crypto-release-6 /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/src/release/res

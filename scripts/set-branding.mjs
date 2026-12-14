@@ -37,7 +37,33 @@ if (existsSync(publicPresetDir)) {
   rmSync(publicDir, { recursive: true, force: true });
   mkdirSync(publicDir, { recursive: true });
   cpSync(publicPresetDir, publicDir, { recursive: true });
+} else {
+  mkdirSync(publicDir, { recursive: true });
 }
+
+// Generar manifest.webmanifest para modo PWA standalone (iOS/Android)
+const manifest = {
+  id: '/',
+  name: preset.appName || preset.name,
+  short_name: preset.name,
+  description: 'App de campo para visitas técnicas y operaciones agrícolas.',
+  start_url: '/',
+  scope: '/',
+  display: 'standalone',
+  display_override: ['standalone', 'minimal-ui'],
+  orientation: 'portrait',
+  background_color: preset.primaryColor || '#073E1E',
+  theme_color: preset.primaryColor || '#073E1E',
+  icons: [
+    ...(existsSync(join(publicDir, 'apple-touch-icon.png'))
+      ? [{ src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png', purpose: 'any maskable' }]
+      : []),
+    ...(existsSync(join(publicDir, 'favicon.svg'))
+      ? [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]
+      : []),
+  ],
+};
+writeFileSync(join(publicDir, 'manifest.webmanifest'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
 if (existsSync(appJsonPath)) {
   const appJson = JSON.parse(readFileSync(appJsonPath, 'utf8'));

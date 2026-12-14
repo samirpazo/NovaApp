@@ -48,7 +48,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/sync-details': 'Detalle de Sincronización',
 };
 
-function WebDocumentTitle() {
+function WebDocumentTitle({ isDark }: { isDark: boolean }) {
   const pathname = usePathname();
   const pageTitle = ROUTE_TITLES[pathname] ?? null;
   const fullTitle = pageTitle
@@ -65,6 +65,27 @@ function WebDocumentTitle() {
     });
     return () => cancelAnimationFrame(frame);
   }, [fullTitle]);
+
+  // Sincronizar theme-color y fondo de html/body/#root en Web / PWA (iOS/Android)
+  React.useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const bgColor =
+      pathname === '/login' ? '#14181e' : isDark ? '#111827' : '#F9FAFB';
+    document.documentElement.style.backgroundColor = bgColor;
+    document.body.style.backgroundColor = bgColor;
+    const rootEl = document.getElementById('root');
+    if (rootEl) rootEl.style.backgroundColor = bgColor;
+
+    const existing = document.querySelectorAll('meta[name="theme-color"]');
+    if (existing.length === 0) {
+      const meta = document.createElement('meta');
+      meta.setAttribute('name', 'theme-color');
+      meta.setAttribute('content', bgColor);
+      document.head.appendChild(meta);
+    } else {
+      existing.forEach((el) => el.setAttribute('content', bgColor));
+    }
+  }, [isDark, pathname]);
 
   return (
     <Head>
@@ -160,7 +181,7 @@ export default function RootLayout() {
           }
         />
         <AuthGate>
-          <WebDocumentTitle />
+          <WebDocumentTitle isDark={isDark} />
           <Stack screenOptions={{ headerShown: false }} />
         </AuthGate>
         <PortalHost />

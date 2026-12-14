@@ -34,6 +34,7 @@ import { NButton } from '@/components/forms/NButton';
 import { BrandLockup } from '@/components/layout/BrandLockup';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { InstallAppPrompt } from '@/components/InstallAppPrompt';
 import { installationBranding } from '@/lib/installationBranding';
 
 const loginSchema = z.object({
@@ -325,6 +326,8 @@ export default function LoginScreen() {
                     </View>
                   </View>
                 </Card>
+
+                <InstallAppPrompt />
 
                 <View style={styles.footer}>
                   <Text className="font-poppins-semibold text-[10px] tracking-[0.5px] text-[#b5becb]">
