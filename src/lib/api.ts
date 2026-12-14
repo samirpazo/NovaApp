@@ -290,8 +290,10 @@ const LICENSE_ERROR_MESSAGES: Record<string, string> = {
     'No hay una licencia instalada en el servidor.',
   'license-account-ineligible':
     'Tu cuenta no está habilitada para usar la licencia de la app.',
+  'license-device-limit':
+    'Alcanzaste el límite de dispositivos permitidos para tu usuario. Solicita al administrador liberar un equipo en Seguridad → Licencias.',
   'license-device-limit-exceeded':
-    'Alcanzaste el límite de dispositivos permitidos para tu usuario.',
+    'Alcanzaste el límite de dispositivos permitidos para tu usuario. Solicita al administrador liberar un equipo en Seguridad → Licencias.',
   'license-expired':
     'La licencia ha vencido. Contacta al administrador.',
   'license-channel-invalid':

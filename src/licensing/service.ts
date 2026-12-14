@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { digestStringAsync, CryptoDigestAlgorithm } from 'expo-crypto';
 import { useAuthStore } from '@/auth/store';
 import { readLicenseRecord, saveLicenseRecord } from '@/licensing/storage';
-import { api, API_URL } from '@/lib/api';
+import { api, API_URL, getApiErrorMessage } from '@/lib/api';
 import {
   LicenseChallengeResponseSchema,
   LicenseHeaderSchema,
@@ -331,11 +331,7 @@ export async function renewLicense(force = false): Promise<void> {
       updateState();
     } catch (error) {
       if (!isCurrent(expected, userId)) return;
-      updateState(
-        error instanceof Error
-          ? error.message
-          : 'No se pudo renovar la licencia.',
-      );
+      updateState(getApiErrorMessage(error));
     }
   })().finally(() => {
     renewing = null;
