@@ -3,6 +3,7 @@ import {
   useLicenseLifecycle,
 } from '@/components/sync/license-notice';
 import { LICENSE_ENFORCEMENT } from '@/licensing/service';
+import { flushPendingLogouts } from '@/auth/service';
 import { useAuthStore } from '@/auth/store';
 import { activateAccountDatabase, deactivateAccountDatabase } from '@/database';
 import { Text } from '@/components/ui/text';
@@ -13,7 +14,7 @@ import { getSyncConflicts, useSyncConflictState } from '@/sync/conflicts';
 import { useSyncState } from '@/sync/state';
 import { usePathname, useRouter } from 'expo-router';
 import * as React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, AppState, Platform, View } from 'react-native';
 import { loadMyProfilePhoto } from '@/lib/person-photo';
 import {
   flushPendingAppearance,
@@ -41,11 +42,37 @@ export function AuthGate({ children }: React.PropsWithChildren) {
     initialize();
   }, [initialize]);
 
+  // Al recuperar conectividad o volver al primer plano, despachar cierres de
+  // sesión pendientes y renovar silenciosamente la credencial en segundo plano.
+  React.useEffect(() => {
+    const handleReconnect = () => {
+      void flushPendingLogouts();
+      void useAuthStore.getState().retryServerCredential();
+    };
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') handleReconnect();
+    });
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.addEventListener('online', handleReconnect);
+    }
+    return () => {
+      sub.remove();
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        window.removeEventListener('online', handleReconnect);
+      }
+    };
+  }, []);
+
+  const isLoginRoute = pathname === '/login' || pathname === '/login/';
+
   React.useEffect(() => {
     if (!IsReady) return;
-    if (!IsAuthenticated && pathname !== '/login') router.replace('/login');
-    if (IsAuthenticated && pathname === '/login') router.replace('/');
-  }, [IsAuthenticated, IsReady, pathname, router]);
+    if (!IsAuthenticated && !isLoginRoute) {
+      router.replace('/login');
+    } else if (IsAuthenticated && isLoginRoute) {
+      router.replace('/');
+    }
+  }, [IsAuthenticated, IsReady, isLoginRoute, router]);
 
   React.useEffect(() => {
     if (!IsReady) return;
@@ -207,8 +234,8 @@ export function AuthGate({ children }: React.PropsWithChildren) {
   }
 
   if (
-    (!IsAuthenticated && pathname !== '/login') ||
-    (IsAuthenticated && pathname === '/login')
+    (!IsAuthenticated && !isLoginRoute) ||
+    (IsAuthenticated && isLoginRoute)
   ) {
     return <View className="flex-1 bg-background" />;
   }

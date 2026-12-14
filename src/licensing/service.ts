@@ -396,3 +396,139 @@ export async function assertLicenseSyncAllowed(): Promise<void> {
   await assertLicenseWriteAllowed();
   if (LICENSE_ENFORCEMENT && offlineNotice) throw new Error(offlineNotice);
 }
+
+/**
+ * Valida la licencia de Nova App durante el inicio de sesión online.
+ * Si el usuario no tiene plaza App o alcanzó el límite de dispositivos,
+ * lanza un error descriptivo para bloquear el ingreso desde el login.
+ */
+export async function ensureLicenseForOnlineLogin(
+  userId: number,
+): Promise<void> {
+  if (!LICENSE_ENFORCEMENT) return;
+  const scope = await digestStringAsync(
+    CryptoDigestAlgorithm.SHA256,
+    `${API_URL}|${userId}`,
+  );
+  try {
+    const envelope = LicenseStatusResponseSchema.parse(
+      (await api.get('/SecLicense/MyStatus', { timeout: 10000 })).data,
+    );
+    if (!envelope.Succeeded || !envelope.Data) {
+      throw new Error(
+        envelope.Message ?? 'No se pudo consultar la licencia del servidor.',
+      );
+    }
+    if (!envelope.Data.Enabled) {
+      throw new Error(
+        'El servidor no tiene activo el contrato de licenciamiento requerido por esta versión.',
+      );
+    }
+    if (!envelope.Data.Allowed || envelope.Data.Channel !== 3) {
+      throw new Error(
+        'Tu cuenta no tiene una plaza de Nova App asignada. Contacta al administrador.',
+      );
+    }
+
+    const crypto = licenseCrypto();
+    const publicKey = await crypto.publicKey(scope);
+    const challenge = LicenseChallengeResponseSchema.parse(
+      (
+        await api.post(
+          '/SecLicense/Challenge',
+          { PublicKeyPem: publicKey },
+          { timeout: 10000 },
+        )
+      ).data,
+    );
+    if (!challenge.Succeeded || !challenge.Data) {
+      throw new Error(
+        challenge.Message ?? 'No se pudo preparar el permiso offline.',
+      );
+    }
+    const signature = await crypto.sign(scope, challenge.Data.Challenge);
+    const response = LicenseLeaseResponseSchema.parse(
+      (
+        await api.post(
+          '/SecLicense/Lease',
+          {
+            DeviceId: challenge.Data.DeviceId,
+            Challenge: challenge.Data.Challenge,
+            Signature: signature,
+          },
+          { timeout: 10000 },
+        )
+      ).data,
+    );
+    if (!response.Succeeded || !response.Data) {
+      throw new Error(
+        response.Message ?? 'No se pudo emitir el permiso offline.',
+      );
+    }
+
+    const record: StoredLicense = {
+      Document: response.Data.Document,
+      LicenseDocument: response.Data.LicenseDocument,
+      LastServerUtc: response.Data.ServerUtc,
+      LastObservedUtc: DateTime.utc().toISO() ?? '',
+    };
+    const verified = await verifiedLease(record, userId, scope);
+    await saveLicenseRecord(scope, record);
+    activeUser = userId;
+    activeScope = scope;
+    currentRecord = record;
+    currentLease = verified.lease;
+    currentAllowedOptions = verified.allowedOptions;
+    maxObservedMs = now();
+    serverDenied = false;
+    offlineNotice = null;
+    updateState();
+  } catch (error) {
+    throw new Error(getApiErrorMessage(error), { cause: error });
+  }
+}
+
+/**
+ * Verifica localmente si el usuario tiene un permiso offline firmado y vigente
+ * para permitir un reingreso sin conexión en este dispositivo.
+ */
+export async function verifyOfflineLicenseForUser(
+  userId: number,
+): Promise<{ allowed: boolean; message?: string }> {
+  if (!LICENSE_ENFORCEMENT) return { allowed: true };
+  try {
+    const scope = await digestStringAsync(
+      CryptoDigestAlgorithm.SHA256,
+      `${API_URL}|${userId}`,
+    );
+    const record = await readLicenseRecord(scope);
+    if (!record) {
+      return {
+        allowed: false,
+        message:
+          'No existe un permiso offline en este dispositivo. Conéctate a internet para iniciar sesión.',
+      };
+    }
+    const verified = await verifiedLease(record, userId, scope);
+    const ok = licenseTimeAllowed(
+      verified.lease,
+      now(),
+      record.LastServerUtc,
+      record.LastObservedUtc,
+    );
+    if (!ok) {
+      return {
+        allowed: false,
+        message:
+          'Tu permiso offline venció. Conéctate a internet para renovar la licencia e iniciar sesión.',
+      };
+    }
+    return { allowed: true };
+  } catch {
+    return {
+      allowed: false,
+      message:
+        'No se pudo validar el permiso offline local. Conéctate a internet para iniciar sesión.',
+    };
+  }
+}

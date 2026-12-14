@@ -13,7 +13,8 @@ import {
   RefreshCw,
 } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
-import { useWindowDimensions } from 'react-native';
+import { Platform, useWindowDimensions, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const icon = (Icon: typeof ClipboardList) =>
   function TabIcon({ color, size }: { color: string; size: number }) {
@@ -31,6 +32,7 @@ const badge = (count: number) => (count > 99 ? '99+' : count || undefined);
 export default function TabLayout() {
   const { colorScheme } = useColorScheme();
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const dark = colorScheme === 'dark';
   const horizontalGutter = width < 768 ? 16 : 24;
   const { conflicts, pendingChanges } = useSyncIndicators();
@@ -38,6 +40,20 @@ export default function TabLayout() {
     (state) => state.preview.PrimaryColor || DEFAULT_BRAND_COLOR,
   );
   const activeTint = dark ? getDarkModePrimaryColor(rawPrimary) : rawPrimary;
+  const bottomInset = Math.max(insets.bottom, 0);
+  const tabBarSafeStyle = (
+    Platform.OS === 'web'
+      ? {
+          height: 'calc(60px + env(safe-area-inset-bottom, 0px))',
+          paddingTop: 6,
+          paddingBottom: 'calc(8px + env(safe-area-inset-bottom, 0px))',
+        }
+      : {
+          height: 60 + bottomInset,
+          paddingTop: 6,
+          paddingBottom: Math.max(8, bottomInset),
+        }
+  ) as ViewStyle;
 
   return (
     <Tabs
@@ -57,9 +73,7 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: dark ? '#1a1d21' : '#ffffff',
           borderTopColor: dark ? '#2c313a' : '#dfe4ea',
-          height: 60,
-          paddingTop: 5,
-          paddingBottom: 5,
+          ...tabBarSafeStyle,
         },
         tabBarLabelStyle: {
           fontFamily: 'Poppins_600SemiBold',

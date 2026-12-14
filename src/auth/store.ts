@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import {
   clearLocalSession,
   credentialStateFor,
+  flushPendingLogouts,
   getStoredSession,
   initCsrf,
   isRevokingFailure,
@@ -48,6 +49,7 @@ interface AuthState {
   /** La sincronización está detenida porque no hay credencial de servidor. */
   SyncBlocked: boolean;
   initialize: () => Promise<void>;
+  retryServerCredential: () => Promise<void>;
   resolveServerCredential: () => Promise<string | null>;
   applyCredentialFailure: (kind: AuthFailureKind) => void;
   revokeLocalTrust: (reason: AuthFailureKind) => Promise<void>;
@@ -67,6 +69,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   initialize: async () => {
     const generation = authStateGeneration;
+    void flushPendingLogouts();
     const storedSession = await getStoredSession();
     if (generation !== authStateGeneration) return;
     if (!storedSession) {
@@ -87,6 +90,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const isCurrent = async () => isCurrentSession(generation, storedSession);
     // La renovación ocurre en segundo plano: nunca bloquea el arranque.
     void renewCredentialInBackground(storedSession, isCurrent);
+  },
+
+  retryServerCredential: async () => {
+    void flushPendingLogouts();
+    const state = get();
+    if (!state.IsAuthenticated || !state.Session || state.IsLoading) return;
+    if (state.CredentialState === 'valid' && !state.SyncBlocked) return;
+    const generation = authStateGeneration;
+    const session = state.Session;
+    const isCurrent = async () => isCurrentSession(generation, session);
+    await renewCredentialInBackground(session, isCurrent);
   },
 
   resolveServerCredential: async () => {
@@ -171,7 +185,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           IsAuthenticated: true,
           IsLoading: false,
           IsReady: true,
-          CredentialState: 'valid',
+          CredentialState: Session.CredentialState ?? 'valid',
           CredentialReason: null,
           SyncBlocked: false,
         });

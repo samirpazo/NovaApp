@@ -24,7 +24,10 @@ import { isAxiosError, type AxiosResponse } from 'axios';
 import { Platform } from 'react-native';
 
 const SESSION_KEY = 'nova.auth.session';
+const OFFLINE_CREDS_KEY = 'nova.auth.offline_credentials';
+const PENDING_LOGOUTS_KEY = 'nova.auth.pending_logouts';
 const refreshInFlight = new Map<string, Promise<AuthSession>>();
+let flushLogoutsInFlight: Promise<void> | null = null;
 let authGeneration = 0;
 let persistenceQueue = Promise.resolve();
 /**
@@ -156,22 +159,201 @@ async function persistDeviceToken(deviceToken?: string | null): Promise<void> {
   await saveDeviceToken(deviceToken);
 }
 
+interface OfflineCredentialEntry {
+  UsrName: string;
+  Salt: string;
+  VerifierHash: string;
+  Session: AuthSession;
+  SavedAtUtc: string;
+}
+
+interface PendingLogoutEntry {
+  id: string;
+  deviceToken: string | null;
+  queuedAtUtc: string;
+}
+
+function isOfflineNetworkError(error: unknown): boolean {
+  if (!isAxiosError(error)) return false;
+  if (!error.response) return true;
+  const status = error.response.status;
+  return status === 502 || status === 503 || status === 504;
+}
+
+async function readOfflineCredentials(): Promise<
+  Record<string, OfflineCredentialEntry>
+> {
+  const raw = await storage.getItem(OFFLINE_CREDS_KEY);
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as Record<string, OfflineCredentialEntry>;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+async function saveOfflineCredential(
+  username: string,
+  hashedPassword: string,
+  session: AuthSession,
+): Promise<void> {
+  try {
+    const key = username.trim().toLowerCase();
+    if (!key) return;
+    const salt = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    const verifierHash = await hashPassword(`${salt}|${hashedPassword}`);
+    const map = await readOfflineCredentials();
+    map[key] = {
+      UsrName: session.User.UsrName,
+      Salt: salt,
+      VerifierHash: verifierHash,
+      Session: {
+        ...session,
+        CredentialState: 'stale',
+      },
+      SavedAtUtc: new Date().toISOString(),
+    };
+    await storage.setItem(OFFLINE_CREDS_KEY, JSON.stringify(map));
+  } catch {
+    // Non-fatal: online login still succeeds even if offline cache cannot be written.
+  }
+}
+
+async function tryOfflineLogin(
+  username: string,
+  hashedPassword: string,
+): Promise<AuthSession> {
+  const key = username.trim().toLowerCase();
+  const map = await readOfflineCredentials();
+  const entry = map[key];
+  if (!entry) {
+    throw new Error(
+      'Sin conexión a internet. Se requiere conexión para el primer inicio de sesión en este dispositivo.',
+    );
+  }
+  const computed = await hashPassword(`${entry.Salt}|${hashedPassword}`);
+  if (computed !== entry.VerifierHash) {
+    throw new Error('Usuario o contraseña incorrectos.');
+  }
+  if (process.env.EXPO_PUBLIC_LICENSE_ENFORCEMENT === 'true') {
+    const { verifyOfflineLicenseForUser } = await import('@/licensing/service');
+    const licenseCheck = await verifyOfflineLicenseForUser(
+      entry.Session.User.UsrID,
+    );
+    if (!licenseCheck.allowed) {
+      throw new Error(
+        licenseCheck.message ||
+          'Tu permiso offline no está vigente. Conéctate a internet para iniciar sesión.',
+      );
+    }
+  }
+  const parsed = AuthSessionSchema.safeParse({
+    ...entry.Session,
+    CredentialState: 'stale',
+  });
+  if (!parsed.success) {
+    throw new Error(
+      'La sesión local guardada ya no es compatible. Conéctate a internet para iniciar sesión.',
+    );
+  }
+  return parsed.data;
+}
+
+async function readPendingLogouts(): Promise<PendingLogoutEntry[]> {
+  const raw = await storage.getItem(PENDING_LOGOUTS_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as PendingLogoutEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writePendingLogouts(entries: PendingLogoutEntry[]): Promise<void> {
+  if (entries.length === 0) {
+    await storage.removeItem(PENDING_LOGOUTS_KEY);
+  } else {
+    await storage.setItem(PENDING_LOGOUTS_KEY, JSON.stringify(entries));
+  }
+}
+
+export async function flushPendingLogouts(): Promise<void> {
+  if (flushLogoutsInFlight) return flushLogoutsInFlight;
+  flushLogoutsInFlight = (async () => {
+    const queue = await readPendingLogouts();
+    if (queue.length === 0) return;
+
+    const remaining: PendingLogoutEntry[] = [];
+    for (const item of queue) {
+      let delivered = false;
+      try {
+        await api.post(
+          '/Token/Logout',
+          item.deviceToken ? { DeviceToken: item.deviceToken } : {},
+          { timeout: 3500 },
+        );
+        delivered = true;
+      } catch (err) {
+        // 401/403 means server session is already gone/invalid; no need to retry forever.
+        if (isAxiosError(err) && err.response && err.response.status < 500) {
+          delivered = true;
+        }
+      }
+
+      if (item.deviceToken || Platform.OS === 'web') {
+        try {
+          await api.post(
+            '/Token/DeviceToken/Revoke',
+            item.deviceToken ? { DeviceToken: item.deviceToken } : {},
+            { timeout: 3500 },
+          );
+        } catch (err) {
+          if (isOfflineNetworkError(err)) {
+            delivered = false;
+          }
+        }
+      }
+
+      if (!delivered) {
+        remaining.push(item);
+      }
+    }
+    await writePendingLogouts(remaining);
+  })().finally(() => {
+    flushLogoutsInFlight = null;
+  });
+  return flushLogoutsInFlight;
+}
+
 export async function login(
   user: string,
   password: string,
 ): Promise<AuthSession> {
   const generation = ++authGeneration;
   const isCurrent = async () => isCurrentGeneration(generation);
+  const trimmedUser = user.trim();
+  const hashedPassword = await hashPassword(password);
+
+  // Best-effort flush of any previous offline logout before starting a new session.
+  void flushPendingLogouts();
+
   try {
     if (!(await isCurrent()))
       throw new Error('La sesión cambió durante el inicio.');
-    const response = await api.post('/Token', {
-      User: user.trim(),
-      Password: await hashPassword(password),
-    });
+    const response = await api.post(
+      '/Token',
+      {
+        User: trimmedUser,
+        Password: hashedPassword,
+      },
+      { timeout: 10000 },
+    );
     const envelope = AuthResponseSchema.parse(response.data);
     if (!envelope.Succeeded || !envelope.Data)
       throw new Error(envelope.Message || 'Credenciales inválidas.');
+
     await enqueuePersistence(generation, isCurrent, async () => {
       await persistTokens(response);
       await persistDeviceToken(envelope.Data!.DeviceToken);
@@ -179,8 +361,43 @@ export async function login(
     });
     credentialRejected = false;
     await initCsrf(isCurrent);
+
+    // Validar licencia App y cupo de dispositivos justo en el login.
+    if (process.env.EXPO_PUBLIC_LICENSE_ENFORCEMENT === 'true') {
+      try {
+        const { ensureLicenseForOnlineLogin } = await import(
+          '@/licensing/service'
+        );
+        await ensureLicenseForOnlineLogin(envelope.Data.User.UsrID);
+      } catch (licenseError) {
+        // Si no tiene plaza o alcanzó el límite de dispositivos, revocar la sesión recién creada.
+        const deviceToken =
+          envelope.Data.DeviceToken ?? (await getDeviceToken());
+        try {
+          await api.post(
+            '/Token/Logout',
+            deviceToken ? { DeviceToken: deviceToken } : {},
+            { timeout: 3000 },
+          );
+        } catch {
+          // Best-effort cleanup.
+        }
+        await clearSessionAtGeneration(generation);
+        throw licenseError;
+      }
+    }
+
+    await saveOfflineCredential(trimmedUser, hashedPassword, envelope.Data);
     return envelope.Data;
   } catch (error) {
+    if (isOfflineNetworkError(error)) {
+      const offlineSession = await tryOfflineLogin(trimmedUser, hashedPassword);
+      await enqueuePersistence(generation, isCurrent, async () => {
+        await persistSession(offlineSession);
+      });
+      credentialRejected = false;
+      return offlineSession;
+    }
     throw new Error(getApiErrorMessage(error), { cause: error });
   }
 }
@@ -442,30 +659,22 @@ export function invalidateAuthOperations(): number {
 export async function logoutSession(): Promise<void> {
   const generation = invalidateAuthOperations();
   const deviceToken = await getDeviceToken();
-  try {
-    await api.post(
-      '/Token/Logout',
-      deviceToken ? { DeviceToken: deviceToken } : {},
-      { timeout: 4000 },
-    );
-  } catch {
-    // Local logout must still complete while offline or after token expiration.
-  } finally {
-    if (deviceToken || Platform.OS === 'web') {
-      try {
-        // Best effort: revokes the long-lived credential so a lost device
-        // cannot recover a session even without a live access token.
-        await api.post(
-          '/Token/DeviceToken/Revoke',
-          deviceToken ? { DeviceToken: deviceToken } : {},
-          { timeout: 4000 },
-        );
-      } catch {
-        // The local session is cleared regardless.
-      }
-    }
-    await clearSessionAtGeneration(generation);
-  }
+
+  // Encolar notificación al servidor para que, si no hay red ahora, se envíe
+  // automáticamente en segundo plano apenas vuelva la conectividad.
+  const entry: PendingLogoutEntry = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    deviceToken: deviceToken ?? null,
+    queuedAtUtc: new Date().toISOString(),
+  };
+  const existing = await readPendingLogouts();
+  await writePendingLogouts([...existing, entry]);
+
+  // Limpiar la sesión local de inmediato para evitar lecturas obsoletas o carreras con sync.
+  await clearSessionAtGeneration(generation);
+
+  // Intentar revocar en el servidor ahora; si falla por falta de red, queda en cola.
+  await flushPendingLogouts();
 }
 
 export async function getStoredSession(): Promise<AuthSession | null> {
