@@ -5,7 +5,7 @@ import {
   type AuthSession,
   type CredentialState,
 } from '@/contracts/auth';
-import { api, getApiErrorMessage, setCsrfToken } from '@/lib/api';
+import { api, getApiErrorMessage, getCsrfToken, setCsrfToken } from '@/lib/api';
 import { hashPassword } from '@/lib/security';
 import { storage } from '@/lib/storage';
 import { reportSyncTelemetry } from '@/sync/telemetry';
@@ -287,6 +287,9 @@ export async function flushPendingLogouts(): Promise<void> {
 
     const remaining: PendingLogoutEntry[] = [];
     for (const item of queue) {
+      if (Platform.OS === 'web' && !getCsrfToken()) {
+        await initCsrf(async () => true);
+      }
       let delivered = false;
       try {
         await api.post(
@@ -297,7 +300,11 @@ export async function flushPendingLogouts(): Promise<void> {
         delivered = true;
       } catch (err) {
         // 401/403 means server session is already gone/invalid; no need to retry forever.
-        if (isAxiosError(err) && err.response && err.response.status < 500) {
+        if (
+          isAxiosError(err) &&
+          err.response &&
+          (err.response.status === 401 || err.response.status === 403)
+        ) {
           delivered = true;
         }
       }
@@ -660,6 +667,9 @@ export async function logoutSession(): Promise<void> {
   const generation = invalidateAuthOperations();
   const deviceToken = await getDeviceToken();
 
+  // Eliminar SESSION_KEY de inmediato para que ningún proceso paralelo lea sesión vieja.
+  await storage.removeItem(SESSION_KEY);
+
   // Encolar notificación al servidor para que, si no hay red ahora, se envíe
   // automáticamente en segundo plano apenas vuelva la conectividad.
   const entry: PendingLogoutEntry = {
@@ -670,11 +680,12 @@ export async function logoutSession(): Promise<void> {
   const existing = await readPendingLogouts();
   await writePendingLogouts([...existing, entry]);
 
-  // Limpiar la sesión local de inmediato para evitar lecturas obsoletas o carreras con sync.
-  await clearSessionAtGeneration(generation);
-
-  // Intentar revocar en el servidor ahora; si falla por falta de red, queda en cola.
-  await flushPendingLogouts();
+  try {
+    // Revocar en el servidor ANTES de limpiar el token CSRF en memoria para evitar 400.
+    await flushPendingLogouts();
+  } finally {
+    await clearSessionAtGeneration(generation);
+  }
 }
 
 export async function getStoredSession(): Promise<AuthSession | null> {

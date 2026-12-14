@@ -19,7 +19,7 @@ import {
   UserRound,
 } from 'lucide-react-native';
 import * as React from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 interface AccountRowProps {
@@ -79,7 +79,11 @@ export default function ProfileTab() {
     try {
       await signOut();
       setConfirmVisible(false);
-      router.replace('/login');
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        window.location.replace('/login');
+      } else {
+        router.replace('/login');
+      }
     } finally {
       setIsSigningOut(false);
     }

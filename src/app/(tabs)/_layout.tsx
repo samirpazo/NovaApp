@@ -44,14 +44,15 @@ export default function TabLayout() {
   const tabBarSafeStyle = (
     Platform.OS === 'web'
       ? {
-          height: 'calc(60px + env(safe-area-inset-bottom, 0px))',
-          paddingTop: 6,
-          paddingBottom: 'calc(8px + env(safe-area-inset-bottom, 0px))',
+          height: 'auto',
+          minHeight: 60,
+          paddingTop: 8,
+          paddingBottom: 'calc(10px + env(safe-area-inset-bottom, 0px))',
         }
       : {
-          height: 60 + bottomInset,
+          height: 64 + bottomInset,
           paddingTop: 6,
-          paddingBottom: Math.max(8, bottomInset),
+          paddingBottom: Math.max(10, bottomInset),
         }
   ) as ViewStyle;
 
@@ -75,10 +76,15 @@ export default function TabLayout() {
           borderTopColor: dark ? '#2c313a' : '#dfe4ea',
           ...tabBarSafeStyle,
         },
+        tabBarItemStyle: {
+          paddingVertical: 2,
+        },
         tabBarLabelStyle: {
           fontFamily: 'Poppins_600SemiBold',
           fontSize: 10,
+          lineHeight: 14,
           letterSpacing: 0,
+          marginTop: 2,
         },
       }}
     >
