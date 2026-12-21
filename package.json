@@ -85,7 +85,14 @@
     "zod": "^4.6.7",
     "postcss-selector-parser": "^7.1.6",
     "decode-uri-component": "^0.5.1",
-    "@babel/runtime": "^7.26.10"
+    "@babel/runtime": "^7.26.10",
+    "css-what": "^8.1.0",
+    "glob": "^15.0.9",
+    "image-size": "^2.4.0",
+    "minimatch": "^11.0.21",
+    "parse5": "^8.1.1",
+    "plist": "^5.2.2",
+    "semver": "^7.8.6"
   },
   "devDependencies": {
     "@babel/plugin-proposal-decorators": "^7.29.0",
