@@ -108,11 +108,18 @@ export default function TechnicalVisitsScreen() {
     OagTechnicalVisitScheduleModel[]
   >([]);
   const [visits, setVisits] = React.useState<OagTechnicalVisitModel[]>([]);
-  const [dateFrom, setDateFrom] = React.useState('');
-  const [dateTo, setDateTo] = React.useState('');
+  const defaultWeekRange = React.useMemo(() => {
+    const monday = DateTime.local().startOf('week');
+    return {
+      from: monday.toISODate() ?? '',
+      to: monday.plus({ days: 6 }).toISODate() ?? '',
+    };
+  }, []);
+  const [dateFrom, setDateFrom] = React.useState(defaultWeekRange.from);
+  const [dateTo, setDateTo] = React.useState(defaultWeekRange.to);
   const [visitStatus, setVisitStatus] = React.useState<
     'all' | 'pending' | 'registered'
-  >('all');
+  >('pending');
   const [campaigns, setCampaigns] = React.useState<GenCampaignModel[]>([]);
   const [plots, setPlots] = React.useState<OagPlotFarmModel[]>([]);
   const [farms, setFarms] = React.useState<OagFruitFarmModel[]>([]);

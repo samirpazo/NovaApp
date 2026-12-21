@@ -11,6 +11,7 @@ import {
   ClipboardList,
   LayoutGrid,
   RefreshCw,
+  Truck,
 } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { Platform, useWindowDimensions, type ViewStyle } from 'react-native';
@@ -91,6 +92,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="technical-visits"
         options={{ title: 'Visitas', tabBarIcon: icon(ClipboardList) }}
+      />
+      <Tabs.Screen
+        name="travels"
+        options={{ title: 'Traslados', tabBarIcon: icon(Truck) }}
       />
       <Tabs.Screen
         name="sync"
