@@ -885,6 +885,14 @@ export default function TravelsScreen() {
                 {travel.Lots.map((lot) => {
                   const hasGuide = Boolean(lot.TviShippingGuide.trim());
                   const hasQr = Boolean(lot.TviQrFilID);
+                  const isLockedByStatus = travel.TvlStatus >= 3;
+                  const canEditGuide =
+                    !isLockedByStatus && (!hasGuide || lot.TviIsProvisional);
+                  const guideButtonLabel = !hasGuide
+                    ? 'Adjuntar guía'
+                    : lot.TviIsProvisional
+                      ? 'Reemplazar prov.'
+                      : 'Guía definitiva';
                   return (
                     <View
                       key={lot.TviID}
@@ -1056,66 +1064,72 @@ export default function TravelsScreen() {
                         ) : null}
                       </View>
 
-                      {/* 2 acciones simples */}
-                      <View className="flex-row gap-2">
-                        <NButton
-                          className="flex-1"
-                          variant={hasGuide ? 'outline' : 'default'}
-                          size="sm"
-                          onPress={() => {
-                            const { series, correlative } = splitGuideNumber(
-                              lot.TviShippingGuide,
-                            );
-                            setGuideDraft({
-                              tvlId: travel.TvlID,
-                              enrollment: travel.Enrollment,
-                              lot,
-                              series,
-                              correlative,
-                              grossWeightKg: String(
-                                lot.TviQuantity > 0
-                                  ? lot.TviQuantity
-                                  : lot.ItsQuantity || '',
-                              ),
-                              observation: '',
-                              isProvisional: lot.TviIsProvisional,
-                              file: null,
-                              xmlFile: null,
-                              cdrFile: null,
-                            });
-                          }}
-                        >
-                          <FileText
-                            size={13}
-                            className={
-                              hasGuide ? 'text-foreground' : 'text-white'
+                      {/* 2 acciones simples (ocultas si el viaje ya llegó a garita o terminó) */}
+                      {!isLockedByStatus ? (
+                        <View className="flex-row gap-2">
+                          <NButton
+                            className="flex-1"
+                            variant={hasGuide ? 'outline' : 'default'}
+                            size="sm"
+                            disabled={!canEditGuide}
+                            onPress={() => {
+                              if (!canEditGuide) return;
+                              const { series, correlative } = splitGuideNumber(
+                                lot.TviShippingGuide,
+                              );
+                              setGuideDraft({
+                                tvlId: travel.TvlID,
+                                enrollment: travel.Enrollment,
+                                lot,
+                                series,
+                                correlative,
+                                grossWeightKg: String(
+                                  lot.TviQuantity > 0
+                                    ? lot.TviQuantity
+                                    : lot.ItsQuantity || '',
+                                ),
+                                observation: '',
+                                isProvisional: lot.TviIsProvisional,
+                                file: null,
+                                xmlFile: null,
+                                cdrFile: null,
+                              });
+                            }}
+                          >
+                            <FileText
+                              size={13}
+                              className={
+                                hasGuide ? 'text-foreground' : 'text-white'
+                              }
+                            />
+                            <Text>{guideButtonLabel}</Text>
+                          </NButton>
+                          <NButton
+                            className="flex-1"
+                            variant={hasQr ? 'outline' : 'default'}
+                            size="sm"
+                            onPress={() =>
+                              setQrDraft({
+                                tvlId: travel.TvlID,
+                                enrollment: travel.Enrollment,
+                                lot,
+                                file: null,
+                                decoding: false,
+                                decodeError: null,
+                                parseResult: null,
+                              })
                             }
-                          />
-                          <Text>{hasGuide ? 'Editar guía' : 'Adjuntar guía'}</Text>
-                        </NButton>
-                        <NButton
-                          className="flex-1"
-                          variant={hasQr ? 'outline' : 'default'}
-                          size="sm"
-                          onPress={() =>
-                            setQrDraft({
-                              tvlId: travel.TvlID,
-                              enrollment: travel.Enrollment,
-                              lot,
-                              file: null,
-                              decoding: false,
-                              decodeError: null,
-                              parseResult: null,
-                            })
-                          }
-                        >
-                          <QrCode
-                            size={13}
-                            className={hasQr ? 'text-foreground' : 'text-white'}
-                          />
-                          <Text>{hasQr ? 'Cambiar QR' : 'Subir QR'}</Text>
-                        </NButton>
-                      </View>
+                          >
+                            <QrCode
+                              size={13}
+                              className={
+                                hasQr ? 'text-foreground' : 'text-white'
+                              }
+                            />
+                            <Text>{hasQr ? 'Cambiar QR' : 'Subir QR'}</Text>
+                          </NButton>
+                        </View>
+                      ) : null}
                     </View>
                   );
                 })}
