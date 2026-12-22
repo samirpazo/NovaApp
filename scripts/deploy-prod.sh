@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # deploy-prod.sh — Despliegue de NovaApp (Visitas Técnicas) a Producción (VPS)
-# Dominio: app.novacore-digital.tech
+# Dominio: app.novacoreperu.com
 # Puerto interno: 127.0.0.1:3006 -> contenedor 80
 # ==============================================================================
 set -euo pipefail
@@ -55,6 +55,6 @@ echo "==> Contenedor novaapp-web activo en 127.0.0.1:3006:80."
 REMOTE
 
 echo "==> 3. Verificando endpoint HTTPS público..."
-curl -fsSI https://app.novacore-digital.tech/ | head -n 1 || echo "Nota: Si el DNS o SSL aún no están configurados, valida primero Nginx y Certbot."
+curl -fsSI https://app.novacoreperu.com/ | head -n 1 || echo "Nota: Si el DNS o SSL aún no están configurados, valida primero Nginx y Certbot."
 echo "==> Despliegue de NovaApp finalizado con éxito."
 
