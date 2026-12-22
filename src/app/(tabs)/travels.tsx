@@ -9,6 +9,7 @@ import {
   QrCode,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   Truck,
   Upload,
   User,
@@ -21,6 +22,7 @@ import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useAuthStore } from '@/auth/store';
 import {
   NButton,
+  NDate,
   NFormPanel,
   NSwitch,
   NText,
@@ -116,6 +118,11 @@ export default function TravelsScreen() {
   const [statusFilter, setStatusFilter] =
     React.useState<StatusFilter>('pending');
   const [search, setSearch] = React.useState('');
+  const [dateFrom, setDateFrom] = React.useState(weekRange.startDate);
+  const [dateTo, setDateTo] = React.useState(weekRange.endDate);
+  const [filtersOpen, setFiltersOpen] = React.useState(false);
+
+  const activeDateFilterCount = (dateFrom ? 1 : 0) + (dateTo ? 1 : 0);
 
   const [guideDraft, setGuideDraft] = React.useState<GuideDraft | null>(null);
   const [qrDraft, setQrDraft] = React.useState<QrDraft | null>(null);
@@ -145,8 +152,8 @@ export default function TravelsScreen() {
       setError(null);
       try {
         const list = await getMobileFieldTravels(userId, {
-          startDate: weekRange.startDate,
-          endDate: weekRange.endDate,
+          startDate: dateFrom || undefined,
+          endDate: dateTo || undefined,
           onlyMine: true,
         });
         setTravels(list);
@@ -157,7 +164,7 @@ export default function TravelsScreen() {
         setRefreshing(false);
       }
     },
-    [userId, weekRange.endDate, weekRange.startDate],
+    [dateFrom, dateTo, userId],
   );
 
   useFocusEffect(
@@ -691,8 +698,8 @@ export default function TravelsScreen() {
 
   return (
     <ScrollView
-      className="flex-1 py-3"
-      contentContainerClassName="gap-3 pb-8"
+      className="flex-1"
+      contentContainerClassName="gap-3 py-3 pb-4"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -752,23 +759,81 @@ export default function TravelsScreen() {
             Mis Traslados y Guías
           </Text>
           <Text className="text-[10px] text-muted-foreground">
-            Semana actual ·{' '}
-            {formatters.date(DateTime.fromISO(weekRange.startDate))} al{' '}
-            {formatters.date(DateTime.fromISO(weekRange.endDate))}
+            {dateFrom && dateTo
+              ? `${formatters.date(DateTime.fromISO(dateFrom))} al ${formatters.date(DateTime.fromISO(dateTo))}`
+              : dateFrom
+                ? `Desde ${formatters.date(DateTime.fromISO(dateFrom))}`
+                : dateTo
+                  ? `Hasta ${formatters.date(DateTime.fromISO(dateTo))}`
+                  : 'Todas las fechas'}
           </Text>
         </View>
-        <NButton
-          variant="outline"
-          size="icon"
-          onPress={() => void loadTravels({ silent: true })}
-          accessibilityLabel="Actualizar traslados"
-        >
-          <RefreshCw
-            size={14}
-            className="text-foreground"
-          />
-        </NButton>
+        <View className="flex-row items-center gap-1.5">
+          <View className="relative">
+            <NButton
+              variant={filtersOpen ? 'default' : 'outline'}
+              size="icon"
+              onPress={() => setFiltersOpen((prev) => !prev)}
+              accessibilityLabel="Filtros de fecha"
+            >
+              <SlidersHorizontal
+                size={14}
+                className={filtersOpen ? 'text-white' : 'text-foreground'}
+              />
+            </NButton>
+            {activeDateFilterCount > 0 ? (
+              <View className="absolute -right-1 -top-1 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 py-0.5">
+                <Text className="text-[9px] font-poppins-semibold leading-none text-white">
+                  {activeDateFilterCount}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          <NButton
+            variant="outline"
+            size="icon"
+            onPress={() => void loadTravels({ silent: true })}
+            accessibilityLabel="Actualizar traslados"
+          >
+            <RefreshCw
+              size={14}
+              className="text-foreground"
+            />
+          </NButton>
+        </View>
       </View>
+
+      {filtersOpen ? (
+        <View className="gap-2.5 rounded-lg border border-border bg-card p-3">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-[11px] font-poppins-semibold uppercase tracking-wider text-muted-foreground">
+              Filtros
+            </Text>
+            <Pressable
+              onPress={() => {
+                setDateFrom(weekRange.startDate);
+                setDateTo(weekRange.endDate);
+              }}
+            >
+              <Text className="text-[11px] font-poppins-semibold text-primary">
+                Restablecer semana
+              </Text>
+            </Pressable>
+          </View>
+          <NDate
+            label="Fecha inicio"
+            value={dateFrom}
+            onChange={setDateFrom}
+            clearable
+          />
+          <NDate
+            label="Fecha fin"
+            value={dateTo}
+            onChange={setDateTo}
+            clearable
+          />
+        </View>
+      ) : null}
 
       <NText
         placeholder="Buscar placa, conductor, fundo, lote o guía..."

@@ -15,8 +15,8 @@ import {
 import { useFocusEffect } from 'expo-router';
 import { RefreshCw, UserRound } from 'lucide-react-native';
 import * as React from 'react';
-import { View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Platform, View, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface AppHeaderProps {
   pendingChanges: number;
@@ -34,6 +34,7 @@ export function AppHeader({ pendingChanges, sceneGutter }: AppHeaderProps) {
   const darkForeground = headerUsesDarkForeground(headerColor);
   const foregroundClass = darkForeground ? 'text-zinc-950' : 'text-white';
   const sync = useSyncState();
+  const insets = useSafeAreaInsets();
   const pending = pendingChanges > 0;
 
   React.useEffect(() => {
@@ -80,19 +81,34 @@ export function AppHeader({ pendingChanges, sceneGutter }: AppHeaderProps) {
         ? 'bg-warning'
         : 'bg-success';
 
+  const headerContainerStyle = (
+    Platform.OS === 'web'
+      ? {
+          marginHorizontal: -sceneGutter,
+          paddingTop: 'env(safe-area-inset-top, 0px)',
+          paddingBottom: 0,
+          backgroundColor: headerColor,
+          borderBottomColor: darkForeground
+            ? 'rgba(0,0,0,0.16)'
+            : 'rgba(255,255,255,0.24)',
+        }
+      : {
+          marginHorizontal: -sceneGutter,
+          paddingTop: Math.max(insets.top, 0),
+          paddingBottom: 0,
+          backgroundColor: headerColor,
+          borderBottomColor: darkForeground
+            ? 'rgba(0,0,0,0.16)'
+            : 'rgba(255,255,255,0.24)',
+        }
+  ) as ViewStyle;
+
   return (
-    <SafeAreaView
-      edges={['top']}
+    <View
       className="border-b"
-      style={{
-        marginHorizontal: -sceneGutter,
-        backgroundColor: headerColor,
-        borderBottomColor: darkForeground
-          ? 'rgba(0,0,0,0.16)'
-          : 'rgba(255,255,255,0.24)',
-      }}
+      style={headerContainerStyle}
     >
-      <View className="mx-auto h-[52px] w-full max-w-5xl flex-row items-center gap-2.5 px-3">
+      <View className="mx-auto h-[50px] w-full max-w-5xl flex-row items-center gap-2.5 px-3">
         <View
           className="h-8 w-8 items-center justify-center rounded-md"
           style={{
@@ -172,6 +188,6 @@ export function AppHeader({ pendingChanges, sceneGutter }: AppHeaderProps) {
           </NButton>
         </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
