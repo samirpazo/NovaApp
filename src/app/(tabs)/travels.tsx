@@ -956,7 +956,7 @@ export default function TravelsScreen() {
                   const guideButtonLabel = !hasGuide
                     ? 'Adjuntar guía'
                     : lot.TviIsProvisional
-                      ? 'Reemplazar prov.'
+                      ? 'Cambiar guía'
                       : 'Guía definitiva';
                   return (
                     <View
@@ -1167,7 +1167,9 @@ export default function TravelsScreen() {
                                 hasGuide ? 'text-foreground' : 'text-white'
                               }
                             />
-                            <Text>{guideButtonLabel}</Text>
+                            <Text numberOfLines={1} className="shrink">
+                              {guideButtonLabel}
+                            </Text>
                           </NButton>
                           <NButton
                             className="flex-1"
@@ -1191,7 +1193,9 @@ export default function TravelsScreen() {
                                 hasQr ? 'text-foreground' : 'text-white'
                               }
                             />
-                            <Text>{hasQr ? 'Cambiar QR' : 'Subir QR'}</Text>
+                            <Text numberOfLines={1} className="shrink">
+                              {hasQr ? 'Cambiar QR' : 'Subir QR'}
+                            </Text>
                           </NButton>
                         </View>
                       ) : null}
