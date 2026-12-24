@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -105,3 +106,12 @@ if (existsSync(appJsonPath)) {
 }
 
 console.log(`Branding aplicado: ${resolvedPreset} (${preset.appName})`);
+
+const androidBrandingScript = join(__dirname, 'generate-android-branding.mjs');
+if (existsSync(join(rootDir, 'android/app/src/main/res')) && existsSync(androidBrandingScript)) {
+  try {
+    execFileSync(process.execPath, [androidBrandingScript, resolvedPreset], { stdio: 'inherit' });
+  } catch (err) {
+    console.warn(`AVISO: No se pudieron regenerar los iconos/splash nativos de Android: ${err.message}`);
+  }
+}

@@ -36,6 +36,11 @@ podman tag localhost/novaapp-web:latest localhost/novaapp-web:previous 2>/dev/nu
 # Compilar imagen podman con ulimit adecuado para empaquetado de Metro
 podman build --ulimit nofile=65536:65536 -t localhost/novaapp-web:latest -f Dockerfile .
 
+VOLUME_ARGS=()
+if [ -d /opt/nova/novaapp-downloads ]; then
+  VOLUME_ARGS+=(-v /opt/nova/novaapp-downloads:/usr/share/nginx/html/downloads:ro)
+fi
+
 # Reemplazar contenedor
 podman rm -f novaapp-web 2>/dev/null || true
 podman run -d \
@@ -43,6 +48,7 @@ podman run -d \
   --network nova-internal \
   --restart always \
   -p 127.0.0.1:3006:80 \
+  "${VOLUME_ARGS[@]}" \
   localhost/novaapp-web:latest
 
 # Limpiar capas intermedias
