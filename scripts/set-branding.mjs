@@ -71,10 +71,14 @@ if (existsSync(appJsonPath)) {
   const expo = appJson.expo ?? {};
   const slugBase = resolvedPreset === 'avofruit' ? 'avoprime-app' : 'nova-app';
   const scheme = resolvedPreset === 'avofruit' ? 'avoprimeapp' : 'novaapp';
+  const androidPackage = resolvedPreset === 'avofruit' ? 'com.novacoreperu.avoprimeapp' : 'com.novacoreperu.novaapp';
 
   expo.name = preset.appName || preset.name;
   expo.slug = slugBase;
   expo.scheme = scheme;
+  if (expo.android) {
+    expo.android.package = androidPackage;
+  }
 
   if (expo.android?.adaptiveIcon) {
     expo.android.adaptiveIcon.backgroundColor = preset.primaryColor;
