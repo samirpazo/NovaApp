@@ -46,3 +46,10 @@ app-example
 # generated native folders
 /ios
 /android
+
+# store release binaries & zips
+*.aab
+*.apk
+store-assets/*.zip
+store-assets/aab/
+store-assets/apk/
