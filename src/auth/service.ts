@@ -6,8 +6,10 @@ import {
   type CredentialState,
 } from '@/contracts/auth';
 import { api, getApiErrorMessage, getCsrfToken, setCsrfToken } from '@/lib/api';
+import { derivePbkdf2Sha256 } from '@/lib/kdf';
 import { hashPassword } from '@/lib/security';
 import { storage } from '@/lib/storage';
+import { flushPendingExportAudits } from '@/sync/export-audit';
 import { reportSyncTelemetry } from '@/sync/telemetry';
 import {
   clearAccessToken,
@@ -164,6 +166,7 @@ interface OfflineCredentialEntry {
   Salt: string;
   VerifierHash: string;
   VerifierVersion?: number;
+  VerifierIterations?: number;
   Session: AuthSession;
   SavedAtUtc: string;
 }
@@ -234,13 +237,14 @@ async function saveOfflineCredential(
     const key = username.trim().toLowerCase();
     if (!key) return;
     const salt = await generateOfflineSalt();
-    const verifierHash = await deriveOfflineVerifierV2(salt, hashedPassword);
+    const derived = await derivePbkdf2Sha256(hashedPassword, salt);
     const map = await readOfflineCredentials();
     map[key] = {
       UsrName: session.User.UsrName,
       Salt: salt,
-      VerifierHash: verifierHash,
-      VerifierVersion: 2,
+      VerifierHash: derived.hash,
+      VerifierVersion: 3,
+      VerifierIterations: derived.iterations,
       Session: {
         ...session,
         CredentialState: 'stale',
@@ -266,9 +270,11 @@ async function tryOfflineLogin(
     );
   }
   const computed =
-    entry.VerifierVersion === 2
-      ? await deriveOfflineVerifierV2(entry.Salt, hashedPassword)
-      : await hashPassword(`${entry.Salt}|${hashedPassword}`);
+    entry.VerifierVersion === 3
+      ? (await derivePbkdf2Sha256(hashedPassword, entry.Salt, entry.VerifierIterations)).hash
+      : entry.VerifierVersion === 2
+        ? await deriveOfflineVerifierV2(entry.Salt, hashedPassword)
+        : await hashPassword(`${entry.Salt}|${hashedPassword}`);
   if (computed !== entry.VerifierHash) {
     throw new Error('Usuario o contraseña incorrectos.');
   }
@@ -379,8 +385,9 @@ export async function login(
   const trimmedUser = user.trim();
   const hashedPassword = await hashPassword(password);
 
-  // Best-effort flush of any previous offline logout before starting a new session.
+  // Best-effort flush of any previous offline logout and export audits before starting a new session.
   void flushPendingLogouts();
+  void flushPendingExportAudits();
 
   try {
     if (!(await isCurrent()))

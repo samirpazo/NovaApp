@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 
 import { SYNC_RESOURCES } from '@/contracts/sync';
 import { getActiveDatabase } from '@/database';
+import { recordExportAudit } from '@/sync/export-audit';
 
 export interface BackupChange {
   Resource: string;
@@ -104,6 +105,7 @@ export async function exportLocalBackup(): Promise<string> {
     anchor.click();
     document.body.removeChild(anchor);
     URL.revokeObjectURL(url);
+    void recordExportAudit('NovaAppLocalBackup', 'json', backup.Changes.length);
     return name;
   }
 
@@ -119,5 +121,6 @@ export async function exportLocalBackup(): Promise<string> {
       dialogTitle: 'Respaldo de datos locales',
     });
 
+  void recordExportAudit('NovaAppLocalBackup', 'json', backup.Changes.length);
   return name;
 }
