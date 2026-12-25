@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.description = 'P-256 device keys and signed license verification using platform security APIs.'
   s.license = { :type => 'Proprietary' }
   s.author = 'Nova'
-  s.homepage = 'https://novacore-digital.tech'
+  s.homepage = 'https://novacoreperu.com'
   s.platforms = { :ios => '16.0' }
   s.source = { :git => '' }
   s.static_framework = true
