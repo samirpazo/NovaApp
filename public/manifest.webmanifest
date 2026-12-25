@@ -1,7 +1,7 @@
 {
   "id": "/",
   "name": "Nova App",
-  "short_name": "Nova",
+  "short_name": "Nova App",
   "description": "App de campo para visitas técnicas y operaciones agrícolas.",
   "start_url": "/",
   "scope": "/",

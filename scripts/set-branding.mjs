@@ -46,7 +46,7 @@ if (existsSync(publicPresetDir)) {
 const manifest = {
   id: '/',
   name: preset.appName || preset.name,
-  short_name: preset.name,
+  short_name: preset.appName || preset.name,
   description: 'App de campo para visitas técnicas y operaciones agrícolas.',
   start_url: '/',
   scope: '/',

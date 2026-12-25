@@ -25,8 +25,8 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content={installationBranding.name} />
-        <meta name="application-name" content={installationBranding.name} />
+        <meta name="apple-mobile-web-app-title" content={installationBranding.appName} />
+        <meta name="application-name" content={installationBranding.appName} />
         <link rel="manifest" href="/manifest.webmanifest" />
         <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)" />
         <meta name="theme-color" content="#F9FAFB" media="(prefers-color-scheme: light)" />
