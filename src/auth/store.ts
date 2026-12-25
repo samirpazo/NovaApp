@@ -69,8 +69,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   initialize: async () => {
     const generation = authStateGeneration;
-    void flushPendingLogouts();
-    const storedSession = await getStoredSession();
+    void flushPendingLogouts().catch(() => undefined);
+    let storedSession: AuthSession | null = null;
+    try {
+      storedSession = await getStoredSession();
+    } catch {
+      storedSession = null;
+    }
     if (generation !== authStateGeneration) return;
     if (!storedSession) {
       set({ IsReady: true });

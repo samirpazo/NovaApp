@@ -28,19 +28,19 @@ const preset = JSON.parse(readFileSync(presetPath, 'utf8'));
 const BRAND_CONFIG = {
   nova: {
     svgPath: join(rootDir, 'assets/images/logo-nova.svg'),
-    bgHex: preset.primaryColor || '#002aff',
+    bgHex: '#FFFFFF',
     colorPrimaryHex: preset.primaryColor || '#002aff',
-    tintWhite: true,
-    fgScale: 0.56,
-    splashScale: 0.54,
+    tintWhite: false,
+    fgScale: 0.44,
+    splashScale: 0.46,
   },
   avofruit: {
-    svgPath: join(rootDir, 'assets/images/avoprime_isotipo_oscuro.svg'),
+    svgPath: join(rootDir, 'assets/images/avoprime_isotipo_claro.svg'),
     bgHex: '#FFFFFF',
     colorPrimaryHex: preset.primaryColor || '#073E1E',
     tintWhite: false,
-    fgScale: 0.64,
-    splashScale: 0.58,
+    fgScale: 0.46,
+    splashScale: 0.48,
   },
 };
 
@@ -198,8 +198,8 @@ for density, (icon_sz, adaptive_sz, splash_sz) in densities.items():
     m_dir.mkdir(parents=True, exist_ok=True)
     d_dir.mkdir(parents=True, exist_ok=True)
 
-    fit_centered(logo, icon_sz, 0.72, bg_rgba).save(m_dir / "ic_launcher.webp", "WEBP", quality=92)
-    make_round(logo, icon_sz, 0.68, bg_rgba).save(m_dir / "ic_launcher_round.webp", "WEBP", quality=92)
+    fit_centered(logo, icon_sz, 0.60, bg_rgba).save(m_dir / "ic_launcher.webp", "WEBP", quality=92)
+    make_round(logo, icon_sz, 0.58, bg_rgba).save(m_dir / "ic_launcher_round.webp", "WEBP", quality=92)
     fit_centered(logo, adaptive_sz, fg_scale, (0, 0, 0, 0)).save(m_dir / "ic_launcher_foreground.webp", "WEBP", quality=92)
     Image.new("RGBA", (adaptive_sz, adaptive_sz), bg_rgba).save(m_dir / "ic_launcher_background.webp", "WEBP", quality=92)
     make_mono(logo, adaptive_sz, fg_scale).save(m_dir / "ic_launcher_monochrome.webp", "WEBP", quality=92)

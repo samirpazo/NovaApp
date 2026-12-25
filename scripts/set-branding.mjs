@@ -81,7 +81,7 @@ if (existsSync(appJsonPath)) {
   }
 
   if (expo.android?.adaptiveIcon) {
-    expo.android.adaptiveIcon.backgroundColor = preset.primaryColor;
+    expo.android.adaptiveIcon.backgroundColor = '#FFFFFF';
   }
 
   if (Array.isArray(expo.plugins)) {

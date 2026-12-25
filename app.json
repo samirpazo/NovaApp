@@ -2,7 +2,7 @@
   "expo": {
     "name": "Nova App",
     "slug": "nova-app",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "novaapp",
@@ -14,7 +14,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#002aff",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -33,7 +33,10 @@
         {
           "android": {
             "compileSdkVersion": 36,
-            "targetSdkVersion": 36
+            "targetSdkVersion": 36,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "-keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable\n-renamesourcefileattribute SourceFile\n-keep class kotlin.Metadata { *; }\n-keep class expo.modules.novalicensecrypto.NovaLicenseCryptoModule { *; }\n-keep class expo.modules.adapters.react.apploader.RNHeadlessAppLoader { *; }\n-keep class com.nozbe.watermelondb.WatermelonDBPackage { *; }\n-keep class com.nozbe.watermelondb.WMDatabaseBridge { *; }\n-keep class com.nozbe.watermelondb.jsi.** { *; }"
           },
           "ios": {
             "deploymentTarget": "16.0"
