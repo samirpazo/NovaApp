@@ -53,6 +53,7 @@
       "expo-sharing",
       "expo-background-task",
       "./plugins/withPodDeploymentTarget",
+      "./plugins/withAndroidSecurityHardening",
       [
         "expo-location",
         {

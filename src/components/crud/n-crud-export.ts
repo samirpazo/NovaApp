@@ -6,7 +6,9 @@ const CSV_SEPARATOR = ';';
 
 function csvCell(value: unknown): string {
   if (value === null || value === undefined) return '';
-  const text = String(value);
+  const raw = String(value);
+  // Protección contra CSV Formula Injection (=, +, -, @, tab, CR)
+  const text = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   return text.includes(CSV_SEPARATOR) || /["\r\n]/.test(text)
     ? `"${text.replace(/"/g, '""')}"`
     : text;

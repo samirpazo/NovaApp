@@ -1,5 +1,9 @@
 import { useAuthStore } from '@/auth';
-import { installationBranding } from '@/lib/installationBranding';
+import {
+  getArcoEmail,
+  getPrivacyUrl,
+  installationBranding,
+} from '@/lib/installationBranding';
 import { ProfileAvatar } from '@/components/account/profile-avatar';
 import { NButton } from '@/components/forms/NButton';
 import { Card } from '@/components/ui/card';
@@ -8,6 +12,7 @@ import { loadMyProfilePhoto } from '@/lib/person-photo';
 import { useRouter } from 'expo-router';
 import {
   ChevronRight,
+  ExternalLink,
   Hash,
   IdCard,
   LogOut,
@@ -19,7 +24,7 @@ import {
   UserRound,
 } from 'lucide-react-native';
 import * as React from 'react';
-import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Linking, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 interface AccountRowProps {
@@ -198,7 +203,7 @@ export default function ProfileTab() {
       </Card>
 
       <View className="gap-2">
-        <Text variant="small">Preferencias</Text>
+        <Text variant="small">Preferencias y privacidad</Text>
         <NButton
           className="h-10 justify-start px-3"
           variant="outline"
@@ -213,6 +218,44 @@ export default function ProfileTab() {
           </Text>
           <ChevronRight
             size={16}
+            className="text-muted-foreground"
+          />
+        </NButton>
+        <NButton
+          className="h-10 justify-start px-3"
+          variant="outline"
+          onPress={() => void Linking.openURL(getPrivacyUrl())}
+        >
+          <ShieldCheck
+            size={16}
+            className="text-primary"
+          />
+          <Text className="min-w-0 flex-1 text-left">
+            Política de privacidad
+          </Text>
+          <ExternalLink
+            size={14}
+            className="text-muted-foreground"
+          />
+        </NButton>
+        <NButton
+          className="h-10 justify-start px-3"
+          variant="outline"
+          onPress={() =>
+            void Linking.openURL(
+              `mailto:${getArcoEmail()}?subject=${encodeURIComponent(`Solicitud ARCO — ${installationBranding.appName}`)}`,
+            )
+          }
+        >
+          <Mail
+            size={16}
+            className="text-primary"
+          />
+          <Text className="min-w-0 flex-1 text-left">
+            Ejercer derechos ARCO ({getArcoEmail()})
+          </Text>
+          <ExternalLink
+            size={14}
             className="text-muted-foreground"
           />
         </NButton>
@@ -288,10 +331,10 @@ export default function ProfileTab() {
 
       <View className="items-center gap-0.5 pt-2 opacity-60">
         <Text className="font-poppins-semibold text-[10px] tracking-[0.5px] text-muted-foreground">
-          NOVACORE DIGITAL S.A.C.S.
+          {installationBranding.legalName}
         </Text>
         <Text className="font-poppins text-[10px] text-muted-foreground">
-          RUC 20616769163 · © 2026
+          RUC {installationBranding.taxId} · Tecnología NOVACORE DIGITAL S.A.C.S.
         </Text>
       </View>
     </ScrollView>

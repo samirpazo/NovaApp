@@ -27,6 +27,8 @@ export const installationBrandingSchema = z.strictObject({
   primaryBorderColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   splashColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  privacyUrl: z.string().url().optional(),
+  arcoEmail: z.string().email().optional(),
   lockup: lockupSchema.nullable().optional(),
 });
 
@@ -34,6 +36,17 @@ export type InstallationBranding = z.infer<typeof installationBrandingSchema>;
 
 export const installationBranding: InstallationBranding =
   installationBrandingSchema.parse(configuration);
+
+export const DEFAULT_PRIVACY_URL = 'https://novacoreperu.com/privacidad';
+export const DEFAULT_ARCO_EMAIL = 'privacidad@novacoreperu.com';
+
+export function getPrivacyUrl(): string {
+  return installationBranding.privacyUrl || DEFAULT_PRIVACY_URL;
+}
+
+export function getArcoEmail(): string {
+  return installationBranding.arcoEmail || DEFAULT_ARCO_EMAIL;
+}
 
 interface PresetAssetSet {
   isotypeLight: ImageSourcePropType;

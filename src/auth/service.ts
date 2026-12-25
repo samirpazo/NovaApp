@@ -163,8 +163,40 @@ interface OfflineCredentialEntry {
   UsrName: string;
   Salt: string;
   VerifierHash: string;
+  VerifierVersion?: number;
   Session: AuthSession;
   SavedAtUtc: string;
+}
+
+const OFFLINE_VERIFIER_ROUNDS = 500;
+
+async function generateOfflineSalt(): Promise<string> {
+  try {
+    const Crypto = await import('expo-crypto');
+    const bytes = await Crypto.getRandomBytesAsync(16);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 18)}`;
+  }
+}
+
+async function deriveOfflineVerifierV2(
+  salt: string,
+  hashedPassword: string,
+): Promise<string> {
+  let digest = await hashPassword(`${salt}|${hashedPassword}`);
+  try {
+    const Crypto = await import('expo-crypto');
+    for (let i = 1; i < OFFLINE_VERIFIER_ROUNDS; i++) {
+      digest = await Crypto.digestStringAsync(
+        Crypto.CryptoDigestAlgorithm.SHA512,
+        `${salt}|${digest}`,
+      );
+    }
+  } catch {
+    // Fallback en entornos de prueba sin módulo nativo expo-crypto.
+  }
+  return digest;
 }
 
 interface PendingLogoutEntry {
@@ -201,13 +233,14 @@ async function saveOfflineCredential(
   try {
     const key = username.trim().toLowerCase();
     if (!key) return;
-    const salt = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-    const verifierHash = await hashPassword(`${salt}|${hashedPassword}`);
+    const salt = await generateOfflineSalt();
+    const verifierHash = await deriveOfflineVerifierV2(salt, hashedPassword);
     const map = await readOfflineCredentials();
     map[key] = {
       UsrName: session.User.UsrName,
       Salt: salt,
       VerifierHash: verifierHash,
+      VerifierVersion: 2,
       Session: {
         ...session,
         CredentialState: 'stale',
@@ -232,7 +265,10 @@ async function tryOfflineLogin(
       'Sin conexión a internet. Se requiere conexión para el primer inicio de sesión en este dispositivo.',
     );
   }
-  const computed = await hashPassword(`${entry.Salt}|${hashedPassword}`);
+  const computed =
+    entry.VerifierVersion === 2
+      ? await deriveOfflineVerifierV2(entry.Salt, hashedPassword)
+      : await hashPassword(`${entry.Salt}|${hashedPassword}`);
   if (computed !== entry.VerifierHash) {
     throw new Error('Usuario o contraseña incorrectos.');
   }
