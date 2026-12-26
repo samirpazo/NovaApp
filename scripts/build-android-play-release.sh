@@ -120,8 +120,28 @@ build_one() {
   fi
   if command -v bundletool >/dev/null 2>&1; then
     bundletool validate --bundle="$AAB_DIR/$AAB_NAME"
+    local MANIFEST_DUMP
+    MANIFEST_DUMP="$(bundletool dump manifest --bundle="$AAB_DIR/$AAB_NAME")"
+    if echo "$MANIFEST_DUMP" | grep -q "SYSTEM_ALERT_WINDOW"; then
+      echo "ERROR: $AAB_NAME aún declara SYSTEM_ALERT_WINDOW en el manifiesto mergeado." >&2
+      exit 1
+    fi
+    if echo "$MANIFEST_DUMP" | grep -q 'android:allowBackup="true"'; then
+      echo "ERROR: $AAB_NAME aún declara android:allowBackup=\"true\"." >&2
+      exit 1
+    fi
   elif [[ -n "${BUNDLETOOL_JAR:-}" && -f "$BUNDLETOOL_JAR" ]]; then
     java -jar "$BUNDLETOOL_JAR" validate --bundle="$AAB_DIR/$AAB_NAME"
+    local MANIFEST_DUMP
+    MANIFEST_DUMP="$(java -jar "$BUNDLETOOL_JAR" dump manifest --bundle="$AAB_DIR/$AAB_NAME")"
+    if echo "$MANIFEST_DUMP" | grep -q "SYSTEM_ALERT_WINDOW"; then
+      echo "ERROR: $AAB_NAME aún declara SYSTEM_ALERT_WINDOW en el manifiesto mergeado." >&2
+      exit 1
+    fi
+    if echo "$MANIFEST_DUMP" | grep -q 'android:allowBackup="true"'; then
+      echo "ERROR: $AAB_NAME aún declara android:allowBackup=\"true\"." >&2
+      exit 1
+    fi
   fi
 
   (
