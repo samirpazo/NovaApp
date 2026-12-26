@@ -379,7 +379,6 @@ export function NCrud<
       <NCrudToolbar
         title={title}
         config={{
-          ...toolbar,
           add: !readOnly && add,
           edit: !readOnly && edit,
           remove: !readOnly && remove,
