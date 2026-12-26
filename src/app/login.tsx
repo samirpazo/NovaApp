@@ -166,7 +166,10 @@ export default function LoginScreen() {
   return (
     <View style={styles.screen}>
       <LoginBackground />
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView
+        style={styles.safeArea}
+        edges={['top', 'bottom', 'left', 'right']}
+      >
         <KeyboardAvoidingView
           style={styles.flex}
           behavior="padding"

@@ -77,8 +77,10 @@ export default function TabLayout() {
           borderTopColor: dark ? '#2c313a' : '#dfe4ea',
           ...tabBarSafeStyle,
         },
+        tabBarAllowFontScaling: false,
         tabBarItemStyle: {
           paddingVertical: 2,
+          paddingHorizontal: 0,
         },
         tabBarLabelStyle: {
           fontFamily: 'Poppins_600SemiBold',

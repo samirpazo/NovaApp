@@ -28,6 +28,7 @@ export function ThemeToggle({
         ? 'oscuro'
         : 'del sistema';
   const foregroundClass = darkForeground ? 'text-zinc-950' : 'text-white';
+  const iconColor = darkForeground ? '#09090b' : '#ffffff';
 
   const toggle = async () => {
     const userId = useAuthStore.getState().Session?.User.UsrID;
@@ -54,21 +55,25 @@ export function ThemeToggle({
       {saving ? (
         <LoaderCircle
           size={17}
+          color={iconColor}
           className={`animate-spin ${foregroundClass}`}
         />
       ) : currentTheme === 'light' ? (
         <Sun
           size={17}
+          color={iconColor}
           className={foregroundClass}
         />
       ) : currentTheme === 'dark' ? (
         <Moon
           size={17}
+          color={iconColor}
           className={foregroundClass}
         />
       ) : (
         <Monitor
           size={17}
+          color={iconColor}
           className={foregroundClass}
         />
       )}

@@ -239,7 +239,7 @@ export default function ProfileTab() {
           />
         </NButton>
         <NButton
-          className="h-10 justify-start px-3"
+          className="h-auto min-h-11 justify-start px-3 py-2.5"
           variant="outline"
           onPress={() =>
             void Linking.openURL(
@@ -251,9 +251,16 @@ export default function ProfileTab() {
             size={16}
             className="text-primary"
           />
-          <Text className="min-w-0 flex-1 text-left">
-            Ejercer derechos ARCO ({getArcoEmail()})
-          </Text>
+          <View className="min-w-0 flex-1">
+            <Text className="text-left">Ejercer derechos ARCO</Text>
+            <Text
+              variant="caption"
+              numberOfLines={1}
+              className="text-left text-muted-foreground"
+            >
+              {getArcoEmail()}
+            </Text>
+          </View>
           <ExternalLink
             size={14}
             className="text-muted-foreground"

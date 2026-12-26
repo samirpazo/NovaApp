@@ -33,6 +33,7 @@ export function AppHeader({ pendingChanges, sceneGutter }: AppHeaderProps) {
   );
   const darkForeground = headerUsesDarkForeground(headerColor);
   const foregroundClass = darkForeground ? 'text-zinc-950' : 'text-white';
+  const iconColor = darkForeground ? '#09090b' : '#ffffff';
   const sync = useSyncState();
   const insets = useSafeAreaInsets();
   const pending = pendingChanges > 0;
@@ -125,6 +126,7 @@ export function AppHeader({ pendingChanges, sceneGutter }: AppHeaderProps) {
           ) : (
             <UserRound
               size={16}
+              color={iconColor}
               className={foregroundClass}
             />
           )}
@@ -178,6 +180,7 @@ export function AppHeader({ pendingChanges, sceneGutter }: AppHeaderProps) {
           >
             <RefreshCw
               size={17}
+              color={iconColor}
               className={
                 sync.Status === 'syncing'
                   ? `animate-spin ${foregroundClass}`
