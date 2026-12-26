@@ -18,7 +18,9 @@
     "test:e2e": "playwright test",
     "generate:crud": "node generator/nova-app-gen.mjs",
     "branding:nova": "node scripts/set-branding.mjs nova",
-    "branding:avofruit": "node scripts/set-branding.mjs avofruit"
+    "branding:avofruit": "node scripts/set-branding.mjs avofruit",
+    "release:android": "bash scripts/build-android-play-release.sh",
+    "deploy:web:vps": "bash scripts/deploy-app-web-vps.sh"
   },
   "dependencies": {
     "@expo-google-fonts/poppins": "^0.4.1",
