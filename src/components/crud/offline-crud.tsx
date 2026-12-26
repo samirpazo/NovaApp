@@ -416,25 +416,32 @@ export function NCrud<
         tools={
           <View className="flex-row items-center gap-1">
             {compact && extraFilters ? (
-              <NButton
-                variant="ghost"
-                size="icon"
-                className="relative h-8 w-8"
-                onPress={() => setFiltersOpen((value) => !value)}
-                accessibilityLabel="Mostrar filtros"
-              >
-                <SlidersHorizontal
-                  size={15}
-                  className="text-foreground"
-                />
+              <View className="relative">
+                <NButton
+                  variant={filtersOpen ? 'default' : 'outline'}
+                  size="icon"
+                  className={filtersOpen ? 'h-8 w-8' : 'h-8 w-8 bg-card'}
+                  onPress={() => setFiltersOpen((value) => !value)}
+                  accessibilityLabel="Mostrar filtros"
+                >
+                  <SlidersHorizontal
+                    size={15}
+                    className={
+                      filtersOpen ? 'text-primary-foreground' : 'text-foreground'
+                    }
+                  />
+                </NButton>
                 {activeFilterCount > 0 ? (
-                  <View className="absolute right-0 top-0 h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1">
-                    <Text className="text-[8px] font-bold text-primary-foreground">
+                  <View
+                    pointerEvents="none"
+                    className="absolute -right-1 -top-1 h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1"
+                  >
+                    <Text className="text-[9px] font-bold leading-none text-primary-foreground">
                       {activeFilterCount}
                     </Text>
                   </View>
                 ) : null}
-              </NButton>
+              </View>
             ) : null}
           </View>
         }

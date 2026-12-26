@@ -1,6 +1,7 @@
 import { TextClassContext } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { LucideProvider } from 'lucide-react-native';
 import * as React from 'react';
 import { Platform, Pressable } from 'react-native';
 
@@ -44,22 +45,37 @@ const buttonTextVariants = cva('text-sm font-semibold', {
   defaultVariants: { variant: 'default' },
 });
 
+const buttonIconVariants = cva('', {
+  variants: {
+    variant: {
+      default: 'text-primary-foreground',
+      secondary: 'text-secondary-foreground',
+      outline: 'text-foreground',
+      ghost: 'text-foreground',
+      destructive: 'text-destructive-foreground',
+    },
+  },
+  defaultVariants: { variant: 'default' },
+});
+
 type ButtonProps = React.ComponentProps<typeof Pressable> &
   VariantProps<typeof buttonVariants>;
 
 function Button({ className, variant, size, disabled, ...props }: ButtonProps) {
   return (
     <TextClassContext.Provider value={buttonTextVariants({ variant })}>
-      <Pressable
-        className={cn(
-          buttonVariants({ variant, size }),
-          disabled && 'opacity-50',
-          className,
-        )}
-        disabled={disabled}
-        role="button"
-        {...props}
-      />
+      <LucideProvider className={buttonIconVariants({ variant })}>
+        <Pressable
+          className={cn(
+            buttonVariants({ variant, size }),
+            disabled && 'opacity-50',
+            className,
+          )}
+          disabled={disabled}
+          role="button"
+          {...props}
+        />
+      </LucideProvider>
     </TextClassContext.Provider>
   );
 }

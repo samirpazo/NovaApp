@@ -1,11 +1,23 @@
 import { cn } from '@/lib/utils';
+import { useColorScheme } from 'nativewind';
 import * as React from 'react';
 import { Platform, TextInput } from 'react-native';
 
 type InputProps = React.ComponentProps<typeof TextInput>;
 
+const ANDROID_TEXT_INPUT_STYLE = {
+  paddingVertical: 0,
+  textAlignVertical: 'center' as const,
+  includeFontPadding: false,
+};
+
 const Input = React.forwardRef<React.ElementRef<typeof TextInput>, InputProps>(
-  function Input({ className, editable = true, ...props }, ref) {
+  function Input({ className, editable = true, style, placeholderTextColor, ...props }, ref) {
+    const { colorScheme } = useColorScheme();
+    const resolvedPlaceholderColor =
+      placeholderTextColor ??
+      (colorScheme === 'dark' ? 'hsl(215 14% 62%)' : 'hsl(215 12% 44%)');
+
     return (
       <TextInput
         ref={ref}
@@ -17,8 +29,13 @@ const Input = React.forwardRef<React.ElementRef<typeof TextInput>, InputProps>(
           }),
           className,
         )}
+        style={
+          Platform.OS === 'android'
+            ? [ANDROID_TEXT_INPUT_STYLE, style]
+            : style
+        }
         editable={editable}
-        placeholderTextColor="hsl(215 12% 44%)"
+        placeholderTextColor={resolvedPlaceholderColor}
         {...props}
       />
     );

@@ -128,55 +128,61 @@ export const NText = React.forwardRef<
       className={containerClassName}
       labelClassName={labelClassName}
     >
-      <View className="flex-row items-center gap-2">
-        {prefix ? <View className="shrink-0">{prefix}</View> : null}
-        <View className="relative flex-1 justify-center">
-          <Input
-            ref={ref}
-            value={textValue}
-            onChangeText={updateValue}
-            onBlur={(event) => {
-              if (trimSpaces) updateValue(textValue.trim());
-              onBlur?.(event);
+      <View className="relative justify-center">
+        {prefix ? (
+          <View
+            pointerEvents="none"
+            className="absolute left-0 z-10 h-9 w-8 items-center justify-center"
+          >
+            {prefix}
+          </View>
+        ) : null}
+        <Input
+          ref={ref}
+          value={textValue}
+          onChangeText={updateValue}
+          onBlur={(event) => {
+            if (trimSpaces) updateValue(textValue.trim());
+            onBlur?.(event);
+          }}
+          editable={editable}
+          keyboardType={
+            number
+              ? 'number-pad'
+              : decimal
+                ? 'decimal-pad'
+                : props.keyboardType
+          }
+          aria-invalid={Boolean(errorMessage)}
+          className={cn(
+            'h-9 px-2.5 text-xs',
+            Boolean(prefix) && 'pl-8',
+            (suffix || (clearable && textValue && editable)) && 'pr-8',
+            errorMessage && 'border-destructive',
+            className,
+          )}
+          {...props}
+        />
+        {suffix ? (
+          <View className="absolute right-0 h-9 w-8 items-center justify-center">
+            {suffix}
+          </View>
+        ) : clearable && textValue && editable ? (
+          <Pressable
+            accessibilityLabel={`Limpiar ${label ?? 'campo'}`}
+            className="absolute right-0 h-9 w-8 items-center justify-center"
+            hitSlop={8}
+            onPress={() => {
+              updateValue('');
+              onClear?.();
             }}
-            editable={editable}
-            keyboardType={
-              number
-                ? 'number-pad'
-                : decimal
-                  ? 'decimal-pad'
-                  : props.keyboardType
-            }
-            aria-invalid={Boolean(errorMessage)}
-            className={cn(
-              'h-8 px-2.5 text-xs',
-              (suffix || (clearable && textValue && editable)) && 'pr-8',
-              errorMessage && 'border-destructive',
-              className,
-            )}
-            {...props}
-          />
-          {suffix ? (
-            <View className="absolute right-0 h-8 w-8 items-center justify-center">
-              {suffix}
-            </View>
-          ) : clearable && textValue && editable ? (
-            <Pressable
-              accessibilityLabel={`Limpiar ${label ?? 'campo'}`}
-              className="absolute right-0 h-8 w-8 items-center justify-center"
-              hitSlop={8}
-              onPress={() => {
-                updateValue('');
-                onClear?.();
-              }}
-            >
-              <X
-                size={14}
-                className="text-muted-foreground"
-              />
-            </Pressable>
-          ) : null}
-        </View>
+          >
+            <X
+              size={14}
+              className="text-muted-foreground"
+            />
+          </Pressable>
+        ) : null}
       </View>
     </NField>
   );

@@ -161,6 +161,7 @@ export function NSelect<TItem extends SelectItem = SelectItem>({
     ? selectedItems.map(textOf).join(', ')
     : '';
   const useRNRSelect =
+    Platform.OS === 'web' &&
     !searchable &&
     !modal &&
     !multiple &&
@@ -284,7 +285,7 @@ export function NSelect<TItem extends SelectItem = SelectItem>({
                 }),
               ]}
             >
-              {loading ? 'Cargando...' : displayText}
+              {loading ? 'Cargando...' : displayText || placeholder}
             </Text>
             {clearable && selectedItems.length ? (
               <Pressable
@@ -400,43 +401,27 @@ export function NSelect<TItem extends SelectItem = SelectItem>({
                     return (
                       <Pressable
                         onPress={() => select(item)}
-                        className="min-h-11 flex-row items-center gap-3 rounded-xl border px-3.5 py-2.5"
-                        style={{
-                          backgroundColor: selected
-                            ? dark
-                              ? 'rgba(31, 156, 84, 0.16)'
-                              : 'rgba(7, 62, 30, 0.08)'
-                            : dark
-                              ? '#14171a'
-                              : '#f8fafc',
-                          borderColor: selected
-                            ? dark
-                              ? 'rgba(31, 156, 84, 0.45)'
-                              : 'rgba(7, 62, 30, 0.3)'
-                            : dark
-                              ? '#262b33'
-                              : '#e2e8f0',
-                        }}
+                        className={cn(
+                          'min-h-11 flex-row items-center gap-3 rounded-xl border px-3.5 py-2.5',
+                          selected
+                            ? 'border-primary/40 bg-primary/10'
+                            : 'border-border bg-muted/40 active:bg-muted',
+                        )}
                       >
                         <Text
-                          className="flex-1 text-xs leading-5"
-                          style={{
-                            color: selected
-                              ? dark
-                                ? '#6ee7a8'
-                                : '#073E1E'
-                              : dark
-                                ? '#f1f5f9'
-                                : '#1e293b',
-                            fontWeight: selected ? '600' : '400',
-                          }}
+                          className={cn(
+                            'flex-1 text-xs leading-5',
+                            selected
+                              ? 'font-poppins-semibold text-primary'
+                              : 'text-foreground',
+                          )}
                         >
                           {textOf(item)}
                         </Text>
                         {selected ? (
                           <Check
                             size={17}
-                            color={dark ? '#34d37a' : '#073E1E'}
+                            className="text-primary"
                           />
                         ) : null}
                       </Pressable>

@@ -97,6 +97,11 @@ function isTravelComplete(travel: OagTravelMobileField): boolean {
   return travel.Lots.length > 0 && travel.Lots.every(isLotComplete);
 }
 
+function formatLotQuantity(lot: OagTravelMobileLot): string {
+  const unit = lot.TypeChargeDescription?.trim();
+  return `${lot.TviQuantity} ${unit || 'env.'}`;
+}
+
 function getCurrentWeekRange(): { startDate: string; endDate: string } {
   const now = DateTime.local();
   const monday = now.startOf('week');
@@ -364,7 +369,7 @@ export default function TravelsScreen() {
       >
         <NFormPanel
           title={`Guía · Traslado #${guideDraft.tvlId} (${guideDraft.enrollment || 'S/P'})`}
-          description={`${guideDraft.lot.FrfName} · ${guideDraft.lot.PlfName} (${guideDraft.lot.TviQuantity} env.)`}
+          description={`${guideDraft.lot.FrfName} · ${guideDraft.lot.PlfName} (${formatLotQuantity(guideDraft.lot)})`}
           onClose={() => setGuideDraft(null)}
           footer={
             <View className="flex-1 flex-row justify-end gap-2">
@@ -445,6 +450,7 @@ export default function TravelsScreen() {
             </Text>
             <NButton
               variant="outline"
+              className="h-auto min-h-9 justify-start py-2"
               onPress={async () => {
                 const picked = await pickFile([
                   'application/pdf',
@@ -459,9 +465,9 @@ export default function TravelsScreen() {
             >
               <Upload
                 size={14}
-                className="text-foreground"
+                className="shrink-0 text-foreground"
               />
-              <Text>
+              <Text className="flex-1 text-xs">
                 {guideDraft.file
                   ? guideDraft.file.name
                   : guideDraft.lot.TviShippingGuideFilID
@@ -601,9 +607,9 @@ export default function TravelsScreen() {
                 {qrDraft.enrollment || 'S/P'}
               </Text>
               {'   ·   '}
-              Jabas:{' '}
+              Cantidad:{' '}
               <Text className="font-poppins-semibold text-foreground">
-                {qrDraft.lot.TviQuantity} env.
+                {formatLotQuantity(qrDraft.lot)}
               </Text>
             </Text>
           </View>
@@ -981,7 +987,7 @@ export default function TravelsScreen() {
                           </Text>
                         </View>
                         <Text className="font-poppins-semibold text-xs text-foreground">
-                          {lot.TviQuantity} env.
+                          {formatLotQuantity(lot)}
                         </Text>
                       </View>
 

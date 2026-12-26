@@ -10,6 +10,8 @@ export const OagTravelMobileLotSchema = z.object({
   VrtDescription: z.string(),
   TviQuantity: z.number().int(),
   ItsQuantity: z.number().int(),
+  TypeCharge: z.number().int().optional().default(0),
+  TypeChargeDescription: z.string().optional().default(''),
   TviShippingGuide: z.string(),
   TviIsProvisional: z.boolean(),
   TviShippingGuideFilID: z.number().int().nullable().optional(),

@@ -338,9 +338,9 @@ export function NCrudToolbar<T extends NCrudRow>({
                   accessibilityLabel="Acciones"
                   disabled={busy}
                   onPress={openActionMenu}
-                  className="h-8 flex-row items-center gap-2 rounded-lg border border-border/20 bg-background/40 px-3"
+                  className="h-8 flex-row items-center gap-2 rounded-lg border border-border bg-card px-3 active:bg-muted"
                 >
-                  <Text className="font-poppins-bold text-[9px] uppercase tracking-[1.5px] text-muted-foreground">
+                  <Text className="font-poppins-semibold text-[10px] uppercase tracking-[1.2px] text-foreground">
                     Acciones
                   </Text>
                   <ChevronDown

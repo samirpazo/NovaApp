@@ -82,20 +82,15 @@ function OptionTreeRow({
 
   return (
     <View>
-      <View className="flex-row">
-        {depth > 0 ? (
-          <View
-            style={{ width: depth * 18 }}
-            className="items-end"
-          >
-            <View className="h-full w-px bg-border" />
-          </View>
-        ) : null}
+      <View
+        style={depth > 0 ? { marginLeft: depth * 16 } : undefined}
+        className={cn(depth > 0 && 'border-l border-border pl-2')}
+      >
         <Pressable
           onPress={activate}
           disabled={!hasChildren && item.TypeOption === 2 && !route}
           className={cn(
-            'min-h-9 flex-1 flex-row items-center gap-2 rounded-md px-2 active:bg-muted',
+            'min-h-10 flex-row items-center gap-2 rounded-md px-2 active:bg-muted',
             !route && item.TypeOption === 2 && 'opacity-55',
           )}
         >
@@ -246,10 +241,15 @@ export default function ModulesTab() {
           </NButton>
         </View>
         <View className="relative justify-center">
-          <Search
-            size={16}
-            className="absolute left-3 z-10 text-muted-foreground"
-          />
+          <View
+            pointerEvents="none"
+            className="absolute left-3 z-10"
+          >
+            <Search
+              size={16}
+              className="text-muted-foreground"
+            />
+          </View>
           <Input
             value={search}
             onChangeText={setSearch}

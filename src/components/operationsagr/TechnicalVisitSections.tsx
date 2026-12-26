@@ -168,16 +168,16 @@ export function VisitSectionHeading({
   action?: React.ReactNode;
 }) {
   return (
-    <View className="flex-col items-start gap-3 border-b border-border/60 pb-2 md:flex-row md:items-center md:justify-between">
-      <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
-        <View className="rounded-lg bg-primary/10 p-2">
+    <View className="flex-col gap-3 border-b border-border/60 pb-2 md:flex-row md:items-center md:justify-between">
+      <View className="w-full flex-row items-center gap-2.5 md:min-w-0 md:flex-1">
+        <View className="shrink-0 rounded-lg bg-primary/10 p-2">
           <Icon
             size={16}
             className="text-primary"
           />
         </View>
         <View className="min-w-0 flex-1">
-          <Text className="text-base font-poppins text-foreground/90">
+          <Text className="text-base font-poppins-semibold text-foreground">
             {title}
           </Text>
           {subtitle ? (

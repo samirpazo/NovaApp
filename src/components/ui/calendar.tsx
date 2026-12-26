@@ -27,9 +27,12 @@ export function Calendar({ value, minDate, maxDate, onSelect }: CalendarProps) {
   const days = Array.from({ length: 42 }, (_, index) =>
     firstDay.plus({ days: index }),
   );
+  const weeks = Array.from({ length: 6 }, (_, weekIndex) =>
+    days.slice(weekIndex * 7, weekIndex * 7 + 7),
+  );
 
   return (
-    <View className="w-[280px] rounded-lg border border-border bg-card p-3 shadow-xl">
+    <View className="w-[300px] rounded-lg border border-border bg-card p-3 shadow-xl">
       <View className="mb-2 flex-row items-center justify-between">
         <Text className="px-1 text-sm font-poppins-semibold capitalize">
           {month.setLocale('es-PE').toFormat('LLLL yyyy')}
@@ -63,46 +66,55 @@ export function Calendar({ value, minDate, maxDate, onSelect }: CalendarProps) {
       </View>
       <View className="mb-1 flex-row">
         {weekDays.map((day, index) => (
-          <Text
+          <View
             key={`${day}-${index}`}
-            className="w-[14.2857%] py-1 text-center text-[10px] font-poppins-semibold text-muted-foreground"
+            className="flex-1 items-center py-1"
           >
-            {day}
-          </Text>
+            <Text className="text-center text-[10px] font-poppins-semibold text-muted-foreground">
+              {day}
+            </Text>
+          </View>
         ))}
       </View>
-      <View className="flex-row flex-wrap">
-        {days.map((day) => {
-          const isoDate = day.toISODate() ?? '';
-          const isSelected = selected?.hasSame(day, 'day') ?? false;
-          const isToday = today.hasSame(day, 'day');
-          const isDisabled =
-            (min?.isValid && day < min) || (max?.isValid && day > max);
-          return (
-            <View
-              key={isoDate}
-              className="w-[14.2857%] items-center py-0.5"
-            >
-              <Pressable
-                accessibilityLabel={`${day.setLocale('es-PE').toFormat('d LLLL yyyy')}${isToday ? ', hoy' : ''}`}
-                accessibilityRole="button"
-                accessibilityState={{
-                  disabled: Boolean(isDisabled),
-                  selected: isSelected,
-                }}
-                disabled={Boolean(isDisabled)}
-                onPress={() => onSelect(isoDate)}
-                className={`h-8 w-8 items-center justify-center rounded-md ${isSelected ? 'bg-primary' : isToday ? 'border border-primary active:bg-accent' : 'active:bg-accent'}`}
-              >
-                <Text
-                  className={`text-xs ${isSelected ? 'font-poppins-semibold text-primary-foreground' : isToday ? 'font-poppins-semibold text-primary' : day.month === month.month ? 'text-foreground' : 'text-muted-foreground'} ${isDisabled ? 'opacity-30' : ''}`}
+      <View>
+        {weeks.map((week, weekIndex) => (
+          <View
+            key={week[0]?.toISODate() ?? weekIndex}
+            className="flex-row"
+          >
+            {week.map((day) => {
+              const isoDate = day.toISODate() ?? '';
+              const isSelected = selected?.hasSame(day, 'day') ?? false;
+              const isToday = today.hasSame(day, 'day');
+              const isDisabled =
+                (min?.isValid && day < min) || (max?.isValid && day > max);
+              return (
+                <View
+                  key={isoDate}
+                  className="flex-1 items-center py-0.5"
                 >
-                  {day.day}
-                </Text>
-              </Pressable>
-            </View>
-          );
-        })}
+                  <Pressable
+                    accessibilityLabel={`${day.setLocale('es-PE').toFormat('d LLLL yyyy')}${isToday ? ', hoy' : ''}`}
+                    accessibilityRole="button"
+                    accessibilityState={{
+                      disabled: Boolean(isDisabled),
+                      selected: isSelected,
+                    }}
+                    disabled={Boolean(isDisabled)}
+                    onPress={() => onSelect(isoDate)}
+                    className={`h-8 w-8 items-center justify-center rounded-md ${isSelected ? 'bg-primary' : isToday ? 'border border-primary active:bg-accent' : 'active:bg-accent'}`}
+                  >
+                    <Text
+                      className={`text-xs ${isSelected ? 'font-poppins-semibold text-primary-foreground' : isToday ? 'font-poppins-semibold text-primary' : day.month === month.month ? 'text-foreground' : 'text-muted-foreground'} ${isDisabled ? 'opacity-30' : ''}`}
+                    >
+                      {day.day}
+                    </Text>
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+        ))}
       </View>
     </View>
   );

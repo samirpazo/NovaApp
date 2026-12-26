@@ -45,7 +45,7 @@ export function NCrudPagination({
             accessibilityRole="button"
             accessibilityLabel="Filas por página"
             onPress={() => setOpen((value) => !value)}
-            className="h-7 min-w-16 flex-row items-center justify-between gap-2 rounded-md bg-background px-2"
+            className="h-7 min-w-16 flex-row items-center justify-between gap-2 rounded-md border border-border bg-card px-2"
           >
             <Text className="text-[10px] font-semibold">
               {pageSize === -1 ? 'Todos' : pageSize}

@@ -1,4 +1,5 @@
 import '@/global.css';
+import '@/lib/nativewind-interop';
 
 import {
   Poppins_400Regular,
@@ -20,7 +21,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme, vars } from 'nativewind';
 import * as React from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { AuthGate } from '@/auth';
 import { useAuthStore } from '@/auth/store';
 import { registerBackgroundSync } from '@/sync/background-task';
@@ -34,6 +35,48 @@ import {
   resolveThemeMode,
   useAppearanceStore,
 } from '@/theme/appearance';
+
+const LIGHT_SEMANTIC_VARS: Record<string, string> = {
+  '--background': '210 20% 96.5%',
+  '--foreground': '220 20% 14%',
+  '--card': '0 0% 100%',
+  '--card-foreground': '220 20% 14%',
+  '--secondary': '214 20% 93%',
+  '--secondary-foreground': '220 18% 20%',
+  '--muted': '214 20% 93%',
+  '--muted-foreground': '215 16% 42%',
+  '--accent': '214 20% 92%',
+  '--accent-foreground': '220 18% 20%',
+  '--destructive': '0 72% 48%',
+  '--destructive-foreground': '0 0% 98.5%',
+  '--success': '152 68% 36%',
+  '--success-foreground': '0 0% 100%',
+  '--warning': '38 92% 48%',
+  '--warning-foreground': '30 30% 12%',
+  '--border': '214 18% 86%',
+  '--input': '214 18% 80%',
+};
+
+const DARK_SEMANTIC_VARS: Record<string, string> = {
+  '--background': '216 14% 7.5%',
+  '--foreground': '210 20% 96%',
+  '--card': '216 13% 11.5%',
+  '--card-foreground': '210 20% 96%',
+  '--secondary': '216 12% 17%',
+  '--secondary-foreground': '210 20% 96%',
+  '--muted': '216 12% 16%',
+  '--muted-foreground': '215 14% 66%',
+  '--accent': '216 12% 18%',
+  '--accent-foreground': '210 20% 96%',
+  '--destructive': '0 72% 58%',
+  '--destructive-foreground': '0 0% 98.5%',
+  '--success': '152 68% 40%',
+  '--success-foreground': '0 0% 100%',
+  '--warning': '42 94% 58%',
+  '--warning-foreground': '30 30% 10%',
+  '--border': '215 14% 21%',
+  '--input': '215 14% 26%',
+};
 
 const ROUTE_TITLES: Record<string, string> = {
   '/login': 'Iniciar Sesión',
@@ -156,37 +199,38 @@ export default function RootLayout() {
   const resolvedPrimary = isDark
     ? getDarkModePrimaryColor(rawPrimary)
     : rawPrimary;
+  const themeVars = vars({
+    ...(isDark ? DARK_SEMANTIC_VARS : LIGHT_SEMANTIC_VARS),
+    '--primary': hexToHslChannels(resolvedPrimary),
+    '--primary-foreground': getPrimaryForegroundHsl(resolvedPrimary),
+    '--ring': hexToHslChannels(resolvedPrimary),
+    '--primary-selection': `${hexToHslChannels(resolvedPrimary)} / ${isDark ? '18%' : '15%'}`,
+  });
 
   return (
-    <GestureHandlerRootView
-      className="flex-1 bg-background"
-      style={[
-        { flex: 1 },
-        vars({
-          '--primary': hexToHslChannels(resolvedPrimary),
-          '--primary-foreground': getPrimaryForegroundHsl(resolvedPrimary),
-          '--ring': hexToHslChannels(resolvedPrimary),
-          '--primary-selection': `${hexToHslChannels(resolvedPrimary)} / ${isDark ? '18%' : '15%'}`,
-        }),
-      ]}
-    >
-      <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-        <StatusBar
-          style={
-            headerUsesDarkForeground(
-              safeAppearance.HeaderColor || DEFAULT_BRAND_COLOR,
-            )
-              ? 'dark'
-              : 'light'
-          }
-        />
-        <AuthGate>
-          <WebDocumentTitle isDark={isDark} />
-          <Stack screenOptions={{ headerShown: false }} />
-        </AuthGate>
-        <PortalHost />
-        <NToastHost />
-      </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <View
+        className={isDark ? 'dark flex-1 bg-background' : 'flex-1 bg-background'}
+        style={themeVars}
+      >
+        <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+          <StatusBar
+            style={
+              headerUsesDarkForeground(
+                safeAppearance.HeaderColor || DEFAULT_BRAND_COLOR,
+              )
+                ? 'dark'
+                : 'light'
+            }
+          />
+          <AuthGate>
+            <WebDocumentTitle isDark={isDark} />
+            <Stack screenOptions={{ headerShown: false }} />
+          </AuthGate>
+          <PortalHost />
+          <NToastHost />
+        </ThemeProvider>
+      </View>
     </GestureHandlerRootView>
   );
 }

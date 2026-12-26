@@ -501,7 +501,7 @@ export function TechnicalVisitApplicationModal({
       <View className="flex-1 items-center justify-center bg-black/70 px-3 py-5 sm:px-6">
         <View
           nativeID="modal-select-portal-host"
-          className="max-h-[92vh] w-full max-w-4xl rounded-2xl border border-border bg-card shadow-2xl"
+          className="max-h-[92%] w-full max-w-4xl overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
         >
           {/* Header */}
           <View className="flex-row items-center justify-between border-b border-border/80 px-5 py-4">
@@ -524,7 +524,7 @@ export function TechnicalVisitApplicationModal({
           </View>
 
           <ScrollView
-            className="flex-1 px-5 py-4"
+            className="px-5 py-4"
             contentContainerClassName="gap-6 pb-6"
             keyboardShouldPersistTaps="handled"
           >
@@ -545,7 +545,7 @@ export function TechnicalVisitApplicationModal({
                   Modalidad y periodo
                 </Text>
                 <View className="gap-3 sm:flex-row">
-                  <View className="flex-1">
+                  <View className="w-full sm:flex-1">
                     <NSelectDefinition
                       label="Modalidad de aplicación"
                       defCode="OAG_FIELD_APPLICATION_MODE"
@@ -560,7 +560,7 @@ export function TechnicalVisitApplicationModal({
                       required
                     />
                   </View>
-                  <View className="flex-1">
+                  <View className="w-full sm:flex-1">
                     <NDate
                       label="Inicio"
                       mode="datetime"
@@ -571,7 +571,7 @@ export function TechnicalVisitApplicationModal({
                       required
                     />
                   </View>
-                  <View className="flex-1">
+                  <View className="w-full sm:flex-1">
                     <NDate
                       label="Fin"
                       mode="datetime"
@@ -591,7 +591,7 @@ export function TechnicalVisitApplicationModal({
                   Cobertura y consumo
                 </Text>
                 <View className="gap-3 sm:flex-row">
-                  <View className="flex-1">
+                  <View className="w-full sm:flex-1">
                     <NText
                       label="Hectáreas del lote"
                       value={plotHectares != null ? String(plotHectares) : '—'}
@@ -599,7 +599,7 @@ export function TechnicalVisitApplicationModal({
                       className="opacity-70"
                     />
                   </View>
-                  <View className="flex-1">
+                  <View className="w-full sm:flex-1">
                     <NText
                       label="Hectáreas aplicadas"
                       decimal
@@ -610,7 +610,7 @@ export function TechnicalVisitApplicationModal({
                       placeholder="Ej. 5.5"
                     />
                   </View>
-                  <View className="flex-1">
+                  <View className="w-full sm:flex-1">
                     <NText
                       label="Plantas aplicadas"
                       decimal
@@ -624,7 +624,7 @@ export function TechnicalVisitApplicationModal({
                 </View>
 
                 <View className="gap-3 sm:flex-row">
-                  <View className="flex-1">
+                  <View className="w-full sm:flex-1">
                     <NText
                       label="Agua utilizada (L)"
                       decimal
@@ -635,7 +635,7 @@ export function TechnicalVisitApplicationModal({
                       placeholder="Litros"
                     />
                   </View>
-                  <View className="flex-1">
+                  <View className="w-full sm:flex-1">
                     <NText
                       label="Gasto de combustible (Gal)"
                       decimal
@@ -828,7 +828,7 @@ export function TechnicalVisitApplicationModal({
                     />
                   ) : (
                     <View className="gap-3 sm:flex-row">
-                      <View className="flex-1">
+                      <View className="w-full sm:flex-1">
                         <NSelect
                           label="Objetivo"
                           items={objectiveOptions}
@@ -855,7 +855,7 @@ export function TechnicalVisitApplicationModal({
                           required
                         />
                       </View>
-                      <View className="flex-1">
+                      <View className="w-full sm:flex-1">
                         <NSelect
                           label="Insumo"
                           items={supplyOptions}
@@ -913,7 +913,7 @@ export function TechnicalVisitApplicationModal({
 
                   {/* Tipo de aplicación, Dosis y Unidad */}
                   <View className="gap-3 sm:flex-row">
-                    <View className="flex-1">
+                    <View className="w-full sm:flex-1">
                       <NSelectDefinition
                         label="Tipo de aplicación"
                         defCode="OAG_APPLICATION_TYPE"
@@ -933,7 +933,7 @@ export function TechnicalVisitApplicationModal({
                         required
                       />
                     </View>
-                    <View className="flex-1">
+                    <View className="w-full sm:flex-1">
                       <NText
                         label="Dosis"
                         decimal
@@ -947,7 +947,7 @@ export function TechnicalVisitApplicationModal({
                         required
                       />
                     </View>
-                    <View className="flex-1">
+                    <View className="w-full sm:flex-1">
                       <NSelectDefinition
                         label="Unidad de dosis"
                         defCode="OAG_DOSE_UNIT"
@@ -970,7 +970,7 @@ export function TechnicalVisitApplicationModal({
 
                   {/* Cantidad total y Unidad */}
                   <View className="gap-3 sm:flex-row">
-                    <View className="flex-1">
+                    <View className="w-full sm:flex-1">
                       <NText
                         label="Cantidad total"
                         decimal
@@ -984,7 +984,7 @@ export function TechnicalVisitApplicationModal({
                         required
                       />
                     </View>
-                    <View className="flex-1">
+                    <View className="w-full sm:flex-1">
                       <NSelectDefinition
                         label="Unidad de cantidad"
                         defCode="OAG_APPLICATION_QUANTITY_UNIT"
