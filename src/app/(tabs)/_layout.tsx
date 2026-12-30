@@ -142,6 +142,14 @@ export default function TabLayout() {
         options={{ href: null }}
       />
       <Tabs.Screen
+        name="sign-center"
+        options={{ href: null }}
+      />
+      <Tabs.Screen
+        name="sign-document-detail"
+        options={{ href: null }}
+      />
+      <Tabs.Screen
         name="technical-visit-detail"
         options={{
           href: null,
