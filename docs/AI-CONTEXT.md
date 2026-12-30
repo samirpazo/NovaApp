@@ -118,6 +118,7 @@ una variante mayor por una razón concreta, como el login, pero no debe cambiar 
 |---|---|---|
 | `NButton` | Acciones con variantes, tamaños y estado de carga | `src/components/forms/NButton.tsx` |
 | `NText`, `NTextarea`, `NDate`, `NSelect`, `NSelectDefinition`, `NSwitch` | Campos de formularios | `src/components/forms/` |
+| `NSignature` | Captura de firma manuscrita (curvas Bézier suaves, multi-touch guard, undo/redo, grosor/tinta y exportación PNG HiDPI web/nativo) | `src/components/forms/NSignature.tsx` |
 | `NField`, `FormField`, `NFormPanel` | Labels, validación y paneles de formulario | `src/components/forms/` |
 | `NCrud` | CRUD offline con filtros, formulario, acciones y paginación | `src/components/crud/offline-crud.tsx` |
 | `NCrudTable` | Tabla responsive genérica usada por `NCrud` | `src/components/crud/n-crud-table.tsx` |
