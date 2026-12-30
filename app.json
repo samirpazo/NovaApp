@@ -8,7 +8,7 @@
     "scheme": "novaapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "supportsTablet": true,
       "bundleIdentifier": "com.novateam.novaapp"
     },
@@ -47,7 +47,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#002aff",
+          "backgroundColor": "#FFFFFF",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
           "android": {
             "image": "./assets/images/splash-icon.png",
             "imageWidth": 76

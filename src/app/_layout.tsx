@@ -130,6 +130,8 @@ function WebDocumentTitle({ isDark }: { isDark: boolean }) {
     }
   }, [isDark, pathname]);
 
+  if (Platform.OS !== 'web') return null;
+
   return (
     <Head>
       <title>{fullTitle}</title>

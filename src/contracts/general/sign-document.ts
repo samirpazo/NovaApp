@@ -114,9 +114,9 @@ export type SignDocumentItem = z.infer<typeof SignDocumentItemSchema>;
 
 export const PagedSignDocumentSchema = z.object({
   Data: z.array(SignDocumentItemSchema),
-  TotalRecords: z.number().int().nonnegative(),
-  Page: z.number().int().positive(),
-  PageSize: z.number().int().positive(),
+  TotalCount: z.number().int().nonnegative(),
+  Page: z.number().int().nonnegative().optional(),
+  PageSize: z.number().int().positive().optional(),
 });
 
 export const SignDocumentManifestSchema = z.object({

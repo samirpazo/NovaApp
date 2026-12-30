@@ -1,0 +1,16 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/src/main/AndroidManifest.xml:1:1-72
+INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/src/main/AndroidManifest.xml:1:1-72
+	package
+		INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/src/main/AndroidManifest.xml:1:11-69
+uses-sdk
+INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/src/main/AndroidManifest.xml
+INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-license-crypto/android/src/main/AndroidManifest.xml

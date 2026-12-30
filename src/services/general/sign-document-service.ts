@@ -47,7 +47,7 @@ export const signDocumentService = {
     const parsed = wrapResponse(PagedSignDocumentSchema).parse(data);
     return {
       items: parsed.Data.Data,
-      total: parsed.Data.TotalRecords,
+      total: parsed.Data.TotalCount,
     };
   },
 

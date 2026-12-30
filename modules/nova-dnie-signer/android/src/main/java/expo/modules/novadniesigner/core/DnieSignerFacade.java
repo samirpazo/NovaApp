@@ -103,7 +103,7 @@ public final class DnieSignerFacade {
         BooleanSupplier isActive
     ) throws Exception {
         byte[] inputBytes = Files.readAllBytes(inputFile.toPath());
-        PdfPlacement placement = new PdfPlacement(page, x, y, width, height, angle, new byte[0]);
+        PdfPlacement placement = new PdfPlacement(page, x, y, width, height, new byte[0], angle);
         DnieProbe.Exchange exchange = command -> {
             if (!isActive.getAsBoolean()) {
                 throw new java.io.InterruptedIOException("Operación cancelada");

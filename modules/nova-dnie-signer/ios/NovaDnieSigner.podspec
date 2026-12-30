@@ -9,5 +9,6 @@ Pod::Spec.new do |s|
   s.platform       = :ios, '16.0'
   s.swift_version  = '5.9'
   s.source_files   = '**/*.swift'
+  s.frameworks     = 'CoreNFC', 'PDFKit', 'Security', 'CryptoKit'
   s.dependency 'ExpoModulesCore'
 end

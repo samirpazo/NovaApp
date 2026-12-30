@@ -11,14 +11,15 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock,
-  Nfc,
   ShieldCheck,
   XCircle,
 } from 'lucide-react-native';
 import { DateTime } from 'luxon';
 
 import { useAuthStore } from '@/auth/store';
-import { NButton, NText, NTextarea } from '@/components/forms';
+import { NButton, NTextarea } from '@/components/forms';
+import { Text as NUiText } from '@/components/ui/text';
+import { DnieSignModal } from '@/components/general/DnieSignModal';
 import {
   SIGN_DOC_STATUS,
   type SignDocumentItem,
@@ -335,7 +336,7 @@ export default function SignDocumentDetailScreen() {
             isLoading={uploadingRetry}
             onPress={handleRetryUpload}
           >
-            Reenviar PDF firmado
+            <NUiText>Reenviar PDF firmado</NUiText>
           </NButton>
         </View>
       )}
@@ -367,7 +368,7 @@ export default function SignDocumentDetailScreen() {
                   setSignModalOpen(true);
                 }}
               >
-                Firmar con DNIe
+                <NUiText>Firmar con DNIe</NUiText>
               </NButton>
             </View>
             <View className="flex-1">
@@ -378,7 +379,7 @@ export default function SignDocumentDetailScreen() {
                   setRejectModalOpen(true);
                 }}
               >
-                Rechazar
+                <NUiText>Rechazar</NUiText>
               </NButton>
             </View>
           </View>
@@ -392,7 +393,7 @@ export default function SignDocumentDetailScreen() {
                 setHasSavedCan(false);
               }}
             >
-              Cambiar CAN guardado
+              <NUiText>Cambiar CAN guardado</NUiText>
             </NButton>
           )}
         </View>
@@ -429,85 +430,23 @@ export default function SignDocumentDetailScreen() {
         </View>
       )}
 
-      {/* Modal de firma NFC + PIN */}
-      <Modal
+      <DnieSignModal
         visible={signModalOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={async () => {
+        signing={signing}
+        hasSavedCan={hasSavedCan}
+        canInput={canInput}
+        pinInput={pinInput}
+        dni={manifest?.Dni ?? userDni}
+        stage={stage}
+        onChangeCan={setCanInput}
+        onChangePin={setPinInput}
+        onStart={handleStartSign}
+        onCancel={async () => {
           if (signing) await dnieSigner.cancel();
+          setPinInput('');
           setSignModalOpen(false);
         }}
-      >
-        <View className="flex-1 justify-end bg-black/50">
-          <View className="gap-3 rounded-t-2xl bg-card p-5">
-            <View className="flex-row items-center gap-2">
-              <Nfc size={20} color="#002aff" />
-              <Text className="font-poppins-semibold text-base text-foreground">
-                Firmar con DNIe (NFC)
-              </Text>
-            </View>
-
-            {!hasSavedCan && (
-              <NText
-                label="CAN del DNIe (6 dígitos, se guarda cifrado)"
-                value={canInput}
-                onChange={(t) =>
-                  setCanInput(t.replace(/[^\d]/g, '').slice(0, 6))
-                }
-                keyboardType="number-pad"
-                editable={!signing}
-                placeholder="Ej. 123456"
-              />
-            )}
-
-            <NText
-              label="PIN de firma digital (6 dígitos, nunca se guarda)"
-              value={pinInput}
-              onChange={(t) =>
-                setPinInput(t.replace(/[^\d]/g, '').slice(0, 6))
-              }
-              keyboardType="number-pad"
-              secureTextEntry
-              editable={!signing}
-              placeholder="••••••"
-            />
-
-            {stage && (
-              <View className="flex-row items-center gap-2.5 rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-950/40">
-                <ActivityIndicator size="small" color="#002aff" />
-                <Text className="flex-1 font-poppins text-xs text-blue-900 dark:text-blue-100">
-                  {stage.label}
-                </Text>
-              </View>
-            )}
-
-            <View className="mt-1 flex-row gap-2">
-              <View className="flex-1">
-                <NButton
-                  variant="outline"
-                  onPress={async () => {
-                    if (signing) await dnieSigner.cancel();
-                    setPinInput('');
-                    setSignModalOpen(false);
-                  }}
-                >
-                  Cancelar
-                </NButton>
-              </View>
-              <View className="flex-1">
-                <NButton
-                  variant="primary"
-                  isLoading={signing}
-                  onPress={handleStartSign}
-                >
-                  Iniciar NFC
-                </NButton>
-              </View>
-            </View>
-          </View>
-        </View>
-      </Modal>
+      />
 
       {/* Modal de rechazo con motivo obligatorio */}
       <Modal
@@ -539,7 +478,7 @@ export default function SignDocumentDetailScreen() {
                   disabled={rejecting}
                   onPress={() => setRejectModalOpen(false)}
                 >
-                  Volver
+                  <NUiText>Volver</NUiText>
                 </NButton>
               </View>
               <View className="flex-1">
@@ -548,7 +487,7 @@ export default function SignDocumentDetailScreen() {
                   isLoading={rejecting}
                   onPress={handleConfirmReject}
                 >
-                  Confirmar rechazo
+                  <NUiText>Confirmar rechazo</NUiText>
                 </NButton>
               </View>
             </View>

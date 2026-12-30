@@ -1,0 +1,26 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml:1:1-4:12
+INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml:1:1-4:12
+	package
+		INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml:1:11-69
+uses-permission#android.permission.NFC
+ADDED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml:2:3-60
+	android:name
+		ADDED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml:2:20-57
+uses-feature#android.hardware.nfc
+ADDED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml:3:3-80
+	android:required
+		ADDED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml:3:53-77
+	android:name
+		ADDED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml:3:17-52
+uses-sdk
+INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml
+INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /Users/edinson/Documents/Desarrollo/NovaApp/modules/nova-dnie-signer/android/src/main/AndroidManifest.xml

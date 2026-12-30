@@ -90,7 +90,7 @@ export const dnieSigner = {
 
   async saveCan(dni: string, can: string): Promise<boolean> {
     if (!nativeModule) {
-      throw new Error('Firma NFC con DNIe disponible únicamente en Android.');
+      throw new Error('Firma NFC con DNIe requiere un dispositivo físico con NFC.');
     }
     return nativeModule.saveCan(dni, can);
   },
@@ -107,7 +107,7 @@ export const dnieSigner = {
 
   async signPdf(options: SignPdfOptions): Promise<SignPdfNativeResult> {
     if (!nativeModule) {
-      throw new Error('Firma NFC con DNIe disponible únicamente en Android.');
+      throw new Error('Firma NFC con DNIe requiere un dispositivo físico con NFC.');
     }
     return nativeModule.signPdf(options);
   },

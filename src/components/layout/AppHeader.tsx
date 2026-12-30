@@ -12,7 +12,6 @@ import {
   headerUsesDarkForeground,
   useAppearanceStore,
 } from '@/theme/appearance';
-import { useFocusEffect } from 'expo-router';
 import { RefreshCw, UserRound } from 'lucide-react-native';
 import * as React from 'react';
 import { Platform, View, type ViewStyle } from 'react-native';
@@ -50,20 +49,18 @@ export function AppHeader({ pendingChanges, sceneGutter }: AppHeaderProps) {
     };
   }, [user?.UsrID]);
 
-  useFocusEffect(
-    React.useCallback(() => {
-      let active = true;
-      void getLastPull().then((lastPull) => {
-        if (!active) return;
-        if (lastPull && !useSyncState.getState().LastPull) {
-          useSyncState.getState().completePull(lastPull);
-        }
-      });
-      return () => {
-        active = false;
-      };
-    }, []),
-  );
+  React.useEffect(() => {
+    let active = true;
+    void getLastPull().then((lastPull) => {
+      if (!active) return;
+      if (lastPull && !useSyncState.getState().LastPull) {
+        useSyncState.getState().completePull(lastPull);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [user?.UsrID]);
 
   const label =
     sync.Status === 'syncing'
@@ -182,9 +179,9 @@ export function AppHeader({ pendingChanges, sceneGutter }: AppHeaderProps) {
               size={17}
               color={iconColor}
               className={
-                sync.Status === 'syncing'
+                Platform.OS === 'web' && sync.Status === 'syncing'
                   ? `animate-spin ${foregroundClass}`
-                  : foregroundClass
+                  : undefined
               }
               style={sync.Status === 'syncing' ? { opacity: 0.55 } : undefined}
             />

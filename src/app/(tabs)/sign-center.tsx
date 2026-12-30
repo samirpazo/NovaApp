@@ -19,6 +19,7 @@ import {
 import { DateTime } from 'luxon';
 
 import { NButton, NText } from '@/components/forms';
+import { Text as NUiText } from '@/components/ui/text';
 import {
   SIGN_DOC_STATUS,
   type SignDocumentItem,
@@ -105,8 +106,8 @@ export default function SignCenterScreen() {
         <View className="flex-row items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2.5 dark:border-amber-800 dark:bg-amber-950/40">
           <ShieldAlert size={16} color="#d97706" />
           <Text className="flex-1 font-poppins text-xs text-amber-800 dark:text-amber-200">
-            Puedes revisar y rechazar tus documentos aquí. La firma con DNIe por
-            NFC requiere un equipo Android con NFC.
+            Puedes revisar y rechazar tus documentos aquí. Para firmar con DNIe
+            usa un dispositivo físico (iPhone o Android) con NFC.
           </Text>
         </View>
       )}
@@ -117,7 +118,9 @@ export default function SignCenterScreen() {
             variant={scope === 'pending' ? 'primary' : 'outline'}
             onPress={() => setScope('pending')}
           >
-            {scope === 'pending' ? `Por firmar (${total})` : 'Por firmar'}
+            <NUiText>
+              {scope === 'pending' ? `Por firmar (${total})` : 'Por firmar'}
+            </NUiText>
           </NButton>
         </View>
         <View className="flex-1">
@@ -125,7 +128,9 @@ export default function SignCenterScreen() {
             variant={scope === 'history' ? 'primary' : 'outline'}
             onPress={() => setScope('history')}
           >
-            {scope === 'history' ? `Historial (${total})` : 'Historial'}
+            <NUiText>
+              {scope === 'history' ? `Historial (${total})` : 'Historial'}
+            </NUiText>
           </NButton>
         </View>
       </View>
