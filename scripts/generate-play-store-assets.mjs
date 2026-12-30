@@ -57,7 +57,7 @@ const BRANDS = {
     glow: 'rgba(59, 130, 246, 0.35)',
     bannerHeadline: 'Operación en campo<br/>sin interrupciones',
     bannerSub: 'Visitas técnicas GPS, traslados y sincronización offline-first',
-    scrim: 'linear-gradient(90deg, rgba(4,12,44,0.92) 0%, rgba(4,18,68,0.80) 44%, rgba(4,18,68,0.18) 72%, rgba(4,18,68,0.0) 100%)',
+    scrim: 'linear-gradient(90deg, rgba(4,12,44,0.92) 0%, rgba(4,18,68,0.82) 52%, rgba(4,18,68,0.20) 76%, rgba(4,18,68,0.0) 100%)',
     renderLockup(height = 76, onDark = true) {
       return `
         <div style="display:flex;align-items:center;gap:${Math.round(height * 0.22)}px;">
@@ -76,7 +76,7 @@ const BRANDS = {
     glow: 'rgba(34, 197, 94, 0.28)',
     bannerHeadline: 'Productividad agrícola<br/>sin interrupciones',
     bannerSub: 'Visitas técnicas, traslados de fruta y sincronización offline',
-    scrim: 'linear-gradient(90deg, rgba(3,28,13,0.90) 0%, rgba(5,40,19,0.76) 44%, rgba(5,40,19,0.16) 72%, rgba(5,40,19,0.0) 100%)',
+    scrim: 'linear-gradient(90deg, rgba(3,28,13,0.90) 0%, rgba(5,40,19,0.78) 52%, rgba(5,40,19,0.18) 76%, rgba(5,40,19,0.0) 100%)',
     renderLockup(height = 84, onDark = true) {
       const isoW = Math.round((300 / 217) * height);
       const wordH = Math.round((125 / 217) * height);
@@ -149,22 +149,22 @@ function htmlFeatureGraphic(brandKey) {
       <img src="${bg}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;" />
       <div style="position:absolute;inset:0;background:${b.scrim};"></div>
       <div style="
-        position:relative;z-index:2;height:100%;width:620px;
-        padding:44px 24px 44px 62px;
-        display:flex;flex-direction:column;justify-content:center;gap:18px;
+        position:relative;z-index:2;height:100%;width:615px;
+        padding:48px 24px 48px 118px;
+        display:flex;flex-direction:column;justify-content:center;gap:15px;
       ">
         <div style="filter:drop-shadow(0 6px 18px rgba(0,0,0,0.35));">
-          ${b.renderLockup(78, true)}
+          ${b.renderLockup(64, true)}
         </div>
-        <div style="color:#ffffff;font-size:38px;font-weight:800;line-height:1.1;letter-spacing:-0.025em;text-shadow:0 4px 18px rgba(0,0,0,0.45);">
+        <div style="color:#ffffff;font-size:33px;font-weight:800;line-height:1.12;letter-spacing:-0.025em;text-shadow:0 4px 18px rgba(0,0,0,0.45);">
           ${b.bannerHeadline}
         </div>
-        <div style="color:rgba(255,255,255,0.92);font-size:16.5px;font-weight:500;line-height:1.38;max-width:460px;text-shadow:0 2px 10px rgba(0,0,0,0.45);">
+        <div style="color:rgba(255,255,255,0.92);font-size:14.5px;font-weight:500;line-height:1.38;max-width:420px;text-shadow:0 2px 10px rgba(0,0,0,0.45);">
           ${b.bannerSub}
         </div>
-        <div style="display:flex;gap:10px;margin-top:4px;">
-          <span style="padding:7px 16px;border-radius:999px;background:rgba(255,255,255,0.18);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.32);color:#fff;font-size:13px;font-weight:700;">Visitas Técnicas GPS</span>
-          <span style="padding:7px 16px;border-radius:999px;background:rgba(255,255,255,0.18);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.32);color:#fff;font-size:13px;font-weight:700;">100% Offline-First</span>
+        <div style="display:flex;gap:8px;margin-top:2px;">
+          <span style="padding:6px 14px;border-radius:999px;background:rgba(255,255,255,0.18);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.32);color:#fff;font-size:12px;font-weight:700;">Visitas Técnicas GPS</span>
+          <span style="padding:6px 14px;border-radius:999px;background:rgba(255,255,255,0.18);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.32);color:#fff;font-size:12px;font-weight:700;">100% Offline-First</span>
         </div>
       </div>
     </div>
@@ -429,34 +429,41 @@ async function main() {
   const ctx2x = await browser.newContext({ deviceScaleFactor: 2 });
   const page2x = await ctx2x.newPage();
 
+  const bannersOnly = process.argv.includes('--banners-only');
   const iconPaths = [];
   const rgbPaths = [];
 
-  // 1. Developer Identity
-  console.log('==> Generando identidad NovaCore Digital Perú (V2)...');
-  const devLogo = join(outRoot, 'novacore-developer', 'logo-corporativo-512x512.png');
-  await renderPng(page, htmlDeveloperLogo(), 512, 512, devLogo);
-  iconPaths.push(devLogo);
+  if (!bannersOnly) {
+    // 1. Developer Identity
+    console.log('==> Generando identidad NovaCore Digital Perú (V2)...');
+    const devLogo = join(outRoot, 'novacore-developer', 'logo-corporativo-512x512.png');
+    await renderPng(page, htmlDeveloperLogo(), 512, 512, devLogo);
+    iconPaths.push(devLogo);
 
-  const devCover = join(outRoot, 'novacore-developer', 'portada-corporativa-4096x2304.png');
-  await renderPng(page2x, htmlDeveloperCover(), 2048, 1152, devCover);
-  rgbPaths.push(devCover);
+    const devCover = join(outRoot, 'novacore-developer', 'portada-corporativa-4096x2304.png');
+    await renderPng(page2x, htmlDeveloperCover(), 2048, 1152, devCover);
+    rgbPaths.push(devCover);
+  }
 
   // 2. Per-brand assets
   for (const brandKey of ['nova', 'avofruit']) {
     const b = BRANDS[brandKey];
     const base = join(outRoot, b.dir);
-    console.log(`==> Generando recursos V2 de ${b.appName}...`);
+    console.log(`==> Generando ${bannersOnly ? 'portada' : 'recursos V2'} de ${b.appName}...`);
 
-    // Icon (512x512 RGBA, white background)
-    const iconFile = join(base, 'icon-512x512.png');
-    await renderPng(page, htmlAppIcon(brandKey), 512, 512, iconFile);
-    iconPaths.push(iconFile);
+    if (!bannersOnly) {
+      // Icon (512x512 RGBA, white background)
+      const iconFile = join(base, 'icon-512x512.png');
+      await renderPng(page, htmlAppIcon(brandKey), 512, 512, iconFile);
+      iconPaths.push(iconFile);
+    }
 
     // Feature Graphic (1024x500 RGB, illustrated hero)
     const bannerFile = join(base, 'feature-graphic-1024x500.png');
     await renderPng(page, htmlFeatureGraphic(brandKey), 1024, 500, bannerFile);
     rgbPaths.push(bannerFile);
+
+    if (bannersOnly) continue;
 
     // Phone screenshots (6 real screens in realistic flagship smartphone frame)
     const phoneSpecs = [
@@ -519,11 +526,21 @@ for path in data["icons"]:
 
 for path in data["rgb"]:
     im = Image.open(path).convert("RGB")
-    # For 4K cover, if > 7.5MB save high-quality PNG or check size
-    im.save(path, format="PNG", optimize=True)
-    size = os.path.getsize(path)
-    if im.mode != "RGB" or size > 8 * 1024 * 1024:
-        errors.append(f"RGB FAIL {path}: size={im.size} mode={im.mode} bytes={size}")
+    clean = Image.new("RGB", im.size)
+    clean.paste(im)
+    jpg_path = os.path.splitext(path)[0] + ".jpg"
+    clean.save(jpg_path, format="JPEG", quality=90, optimize=True, progressive=True, subsampling=0)
+    jpg_size = os.path.getsize(jpg_path)
+    png_size = os.path.getsize(path)
+    if jpg_size < png_size:
+        os.remove(path)
+        final_path, final_size = jpg_path, jpg_size
+    else:
+        os.remove(jpg_path)
+        clean.save(path, format="PNG", optimize=True, compress_level=9)
+        final_path, final_size = path, os.path.getsize(path)
+    if final_size > 8 * 1024 * 1024:
+        errors.append(f"RGB FAIL {final_path}: size={im.size} bytes={final_size}")
 
 print(f"Validated {len(data['icons'])} icons (32-bit RGBA) and {len(data['rgb'])} banners/screenshots (24-bit RGB, no alpha).")
 if errors:
