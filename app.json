@@ -2,7 +2,7 @@
   "expo": {
     "name": "Nova App",
     "slug": "nova-app",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "novaapp",
@@ -36,7 +36,7 @@
             "targetSdkVersion": 36,
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "extraProguardRules": "-keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable\n-renamesourcefileattribute SourceFile\n-keep class kotlin.Metadata { *; }\n-keep class expo.modules.novalicensecrypto.NovaLicenseCryptoModule { *; }\n-keep class expo.modules.novadniesigner.** { *; }\n-keep class org.jmrtd.** { *; }\n-keep class net.sf.scuba.** { *; }\n-keep class org.bouncycastle.** { *; }\n-keep class com.tom_roush.pdfbox.** { *; }\n-dontwarn org.bouncycastle.**\n-dontwarn org.jmrtd.**\n-dontwarn net.sf.scuba.**\n-keep class expo.modules.adapters.react.apploader.RNHeadlessAppLoader { *; }\n-keep class com.nozbe.watermelondb.WatermelonDBPackage { *; }\n-keep class com.nozbe.watermelondb.WMDatabaseBridge { *; }\n-keep class com.nozbe.watermelondb.jsi.** { *; }"
+            "extraProguardRules": "-keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable\n-renamesourcefileattribute SourceFile\n-keep class kotlin.Metadata { *; }\n-keep class expo.modules.novalicensecrypto.NovaLicenseCryptoModule { *; }\n-keep class expo.modules.novadniesigner.** { *; }\n-keep class org.jmrtd.** { *; }\n-keep class net.sf.scuba.** { *; }\n-keep class org.bouncycastle.** { *; }\n-keep class com.tom_roush.pdfbox.** { *; }\n-dontwarn org.bouncycastle.**\n-dontwarn org.jmrtd.**\n-dontwarn net.sf.scuba.**\n-dontwarn com.gemalto.jp2.**\n-keep class expo.modules.adapters.react.apploader.RNHeadlessAppLoader { *; }\n-keep class com.nozbe.watermelondb.WatermelonDBPackage { *; }\n-keep class com.nozbe.watermelondb.WMDatabaseBridge { *; }\n-keep class com.nozbe.watermelondb.jsi.** { *; }"
           },
           "ios": {
             "deploymentTarget": "16.0"
@@ -47,7 +47,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFFFF",
+          "backgroundColor": "#002aff",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "android": {
